@@ -39,6 +39,36 @@ components:
           type: string
           format: uuid
 
+    Merchant:
+      type: object
+      required:
+        - raw_merchant_id
+        - merchant_city
+        - mcc
+      
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        raw_merchant_id:
+          type: integer
+          description: the merchant_id for a given city.
+        merchant_city:
+          type: string
+          description: the city the merchant resides in.
+        merchant_state:
+          type: string
+          description: the state the merchant resides in.
+        zip:
+          type: integer
+          description: the zip code of the merchant
+        mcc:
+          type: integer
+          description: the type of shop it is
+
+
+        
+
 
 paths:
   /test:
