@@ -12,34 +12,44 @@ components:
     Transaction:
       type: object
       required:
+        - id
         - date
-        - amount
         - client_id
+        - card_id
+        - amount
         - use_chip
-        - merchant_id
+        - merchant
 
       properties:
         id:
           type: integer
+          description: Unique identifier for the transaction
           readOnly: true
         date:
           type: string
+          description: Date and time of the transaction
           format: date-time
         client_id:
+          description: Unique identifier for the client
           type: integer
         card_id:
+          description: Unique identifier for the card used in the transaction
           type: integer
         amount:
+          description: The amount of money involved in the transaction
           type: number
           format: float
         use_chip:
+          description: Indicates whether a chip was used in the transaction, e.g., Swipe Transaction or Online Transaction
           type: string
           enum:
             - Swipe Transaction
             - Online Transaction
-        merchant_id:
+        merchant:
+          description: The merchant where the transaction took place
           $ref: "#/components/schemas/Merchant"
         errors:
+          description: Any errors associated with the transaction.
           type: string
 
     Merchant:
@@ -52,22 +62,23 @@ components:
       properties:
         id:
           type: integer
+          description: Unique identifier for the merchant
           readOnly: true
         raw_merchant_id:
           type: integer
-          description: the merchant_id for a given city.
+          description: The raw identifier for the merchant from the data source, one id could map to multiple cities.
         merchant_city:
           type: string
-          description: the city the merchant resides in.
+          description: The city the merchant resides in, ONLINE if it's an online merchant.
         merchant_state:
           type: string
-          description: the state the merchant resides in.
+          description: The state the merchant resides in, empty if it's an online merchant.
         zip:
           type: integer
-          description: the zip code of the merchant
+          description: The zip code of the merchant, empty if it's an online merchant.
         mcc:
           type: integer
-          description: the type of shop it is
+          description: The type of shop it is.
 
     AverageTransactionAmount:
       type: object
@@ -95,16 +106,14 @@ components:
           schema:
             type: object
             properties:
-              error-message:
+              message:
                 type: string
                 description: Error message detailing the problem with the request
+                example: "Invalid request parameters"
         text/csv:
           schema:
-            type: object
-            properties:
-              error-message:
-                type: string
-                description: Error message detailing the problem with the request
+            type: string
+            example: "Invalid request parameters"
 
     NotFound:
       description: Resource not found
@@ -113,16 +122,15 @@ components:
           schema:
             type: object
             properties:
-              error-message:
+              message:
                 type: string
                 description: Message indicating the resource was not found
+                example: "Resource not found"
         text/csv:
           schema:
-            type: object
-            properties:
-              error-message:
-                type: string
-                description: Message indicating the resource was not found
+            type: string
+            description: Message indicating the resource was not found
+            example: "Resource not found"
 
     NoResults:
       description: List empty; no results
@@ -133,16 +141,13 @@ components:
             properties:
               message:
                 type: string
-                title: No Results
                 description: Message indicating no results were found
+                example: "No results found"
         text/csv:
           schema:
-            type: object
-            properties:
-              message:
-                type: string
-                description: Message indicating no results were found
-
+            type: string
+            description: Message indicating no results were found
+            example: "No results found"
     ServerError:
       description: Server error; no results, try again later
       content:
@@ -150,30 +155,29 @@ components:
           schema:
             type: object
             properties:
-              error-message:
+              message:
                 type: string
                 description: Message indicating a server error occurred
+                example: "Server error; please try again later"
         text/csv:
           schema:
-            type: object
-            properties:
-              error-message:
-                type: string
-                description: Message indicating a server error occurred
+            type: string
+            description: Message indicating a server error occurred
+            example: "Server error; please try again later"
 
   parameters:
     year:
       name: year
       in: query
-      description: Filter by year (YYYY)
+      description: Restrict results to a specific year (YYYY). If not provided, results from all years are returned.
       required: false
       schema:
         type: integer
-    
+
     month:
       name: month
       in: query
-      description: Filter by month (1-12)
+      description: Restrict results to a specific month (1-12). If not provided, results from all months are returned.
       required: false
       schema:
         type: integer
@@ -182,7 +186,15 @@ components:
       name: city
       in: query
       required: false
-      description: Filter the results by the city
+      description: Restrict results to a specific city. If not provided, results from all cities are returned.
+      schema:
+        type: string
+
+    state:
+      name: state
+      in: query
+      required: false
+      description: Restrict results to a specific state. If not provided, results from all states are returned. State codes should be in the standard two-letter format (e.g., NY for New York).
       schema:
         type: string
 
@@ -190,7 +202,7 @@ components:
       name: limit
       in: query
       required: false
-      description: Limit the number of returned items
+      description: The maximum number of items to return. If not provided, all results are returned.
       schema:
         type: integer
         maximum: 100
@@ -199,7 +211,7 @@ components:
       name: offset
       in: query
       required: false
-      description: The number of items to skip before returning the items
+      description: The number of items to skip before starting to collect the result set. If not provided, no items are skipped. Useful for pagination.
       schema:
         type: integer
 
@@ -208,12 +220,12 @@ paths:
     get:
       tags:
         - Transactions
-      description: Retrieves a list of transactions, possibly filtered by the requested criteria
+      description: Retrieves a list of transactions, optionally filtered by year, month, city, and client ID
       summary: Retrieve a list of (selected) transactions
       parameters:
         - name: client_id
           in: query
-          description: Filter by client ID
+          description: Restrict results to a specific client ID. If not provided, results from all clients are returned.
           required: false
           schema:
             type: integer
@@ -248,22 +260,29 @@ paths:
     post:
       tags:
         - Transactions
-      description: Create a new transaction from scratch.
-      summary: Create a transaction
+      description: Create a new transaction with the provided details.
+      summary: Create a new transaction
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/Transaction"
+          text/csv:
+            schema:
+              type: string
+              example: "date,client_id,card_id,amount,use_chip,merchant_id,merchant_city,merchant_state,zip,mcc,errors\n2023-01-15T10:00:00Z,123,456,78.90,Swipe Transaction,7890,New York,NY,10001,5411,\n"
       responses:
         "201":
           description: Transaction successfully created
           content:
             application/json:
               schema:
-                type: integer
-                description: The newly created transaction
+                $ref: "#/components/schemas/Transaction"
+            text/csv:
+              schema:
+                type: string
+                example: "id,date,client_id,card_id,amount,use_chip,merchant_id,merchant_city,merchant_state,zip,mcc,errors"
           headers:
             Location:
               schema:
@@ -301,9 +320,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transaction"
 
-        "204":
-          $ref: "#/components/responses/NoResults"
-
         "400":
           $ref: "#/components/responses/BadRequest"
 
@@ -322,6 +338,10 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/Transaction"
+          text/csv:
+            schema:
+              type: string
+              example: "id,date,client_id,card_id,amount,use_chip,merchant_id,merchant_city,merchant_state,zip,mcc,errors"
       responses:
         "200":
           description: Transaction updated successfully
@@ -345,12 +365,8 @@ paths:
       description: Deletes a transaction using the transaction ID
       summary: Delete a transaction
       responses:
-        "200":
+        "204":
           description: Transaction deleted successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Transaction"
 
         "400":
           $ref: "#/components/responses/BadRequest"
@@ -365,27 +381,22 @@ paths:
     get:
       tags:
         - Merchants
-      description: Retrieves the list of merchants, possibly filtered by the requested criteria
+      description: Retrieves the list of merchants, optionally filtered by state, mcc, zip, and city
       summary: Rettrieve a list of (selected) merchants
       parameters:
-        - name: state
-          in: query
-          required: false
-          description: Filter the results by the state
-          schema:
-            type: string
         - name: mcc
           in: query
           required: false
-          description: Filter the results by the mcc
+          description: Restrict results to a specific merchant category code (MCC). If not provided, results from all MCCs are returned.
           schema:
             type: integer
         - name: zip
           in: query
           required: false
-          description: Filter the results by the zip code
+          description: Restrict results to a specific zip code. If not provided, results from all zip codes are returned.
           schema:
             type: integer
+        - $ref: "#/components/parameters/state"
         - $ref: "#/components/parameters/city"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/offset"
@@ -437,9 +448,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Merchant"
 
-        "204":
-          $ref: "#/components/responses/NoResults"
-
         "400":
           $ref: "#/components/responses/BadRequest"
 
@@ -450,20 +458,20 @@ paths:
     get:
       tags:
         - Analytics
-      description: Getting the average amount per processed transaction filtered through some criterions
-      summary: Average amount per processed transaction
+      description: Retrieves the average amount per processed transaction, optionally filtered by year, month, city, and whether to exclude online transactions
+      summary: Retrieve the average amount per processed transaction
       parameters:
         - name: exclude_online
           in: query
-          required: true
-          description: Whether to exclude online transactions or not
+          required: false
+          description: Whether to exclude online transactions, default is false
           schema:
             type: boolean
         - $ref: "#/components/parameters/year"
         - $ref: "#/components/parameters/month"
         - $ref: "#/components/parameters/city"
       responses:
-        '200':
+        "200":
           description: "response successful"
           content:
             application/json:
@@ -473,11 +481,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/AverageTransactionAmount"
 
-        '204':
+        "204":
           $ref: "#/components/responses/NoResults"
 
-        '400':
+        "400":
           $ref: "#/components/responses/BadRequest"
 
-        '5XX':
+        "5XX":
           $ref: "#/components/responses/ServerError"
