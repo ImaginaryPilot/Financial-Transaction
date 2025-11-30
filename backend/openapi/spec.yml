@@ -237,23 +237,37 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
-    delete:
-      tags:
-        - Transactions
-      summary: Delete a transaction
-      description: Deletes the transaction with the given id
+  /transcations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The ID of the transaction
+        schema:
+          type: integer
+
+    get:
+      summary: Retrieve a selected transaction
+      description: Retrieves the transaction with the given id
       responses:
+        '200':
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
         '204':
-          description: Movie deleted successfully
+          $ref: "#/components/responses/NoResults"
 
         '400':
-          $ref: '#/components/responses/BadRequest'
-
-        '404':
-          $ref: "#/components/responses/NotFound"
+          $ref: "#/components/responses/BadRequest"
 
         '5XX':
-          $ref: '#/components/responses/ServerError'
+          $ref: "#/components/responses/ServerError"
 
 
   /merchants:
@@ -315,15 +329,15 @@ paths:
           $ref: "#/components/responses/ServerError"
 
   /merchants/{id}:
-    get:
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: The ID of the merchant
-          schema:
-            type: integer
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The ID of the merchant
+        schema:
+          type: integer
 
+    get:
       responses:
         '200':
           description: "response successful"
