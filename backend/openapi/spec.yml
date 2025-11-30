@@ -39,7 +39,6 @@ components:
             - Swipe Transaction
             - Online Transaction
         merchant_id:
-          type: object
           $ref: "#/components/schemas/Merchant"
         errors:
           type: string
@@ -171,6 +170,12 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Merchant"
+            text/csv:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Merchant"
+
         '204':
           $ref: "#/components/responses/NoResults"
 
@@ -180,8 +185,32 @@ paths:
         '5XX':
           $ref: "#/components/responses/ServerError"
 
+  /merchants/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the merchant
+          schema:
+            type: integer
 
-        
+      responses:
+        '200':
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Merchant"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/Merchant"
 
+        '204':
+          $ref: "#/components/responses/NoResults"
 
-  
+        '400':
+          $ref: "#/components/responses/BadRequest"
+
+        '5XX':
+          $ref: "#/components/responses/ServerError"
