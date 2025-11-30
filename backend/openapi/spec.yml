@@ -69,6 +69,24 @@ components:
           type: integer
           description: the type of shop it is
 
+    AverageTransactionAmount:
+      type: object
+      required:
+        - city
+        - year
+        - month
+        - average_amount
+      properties:
+        city:
+          type: string
+        year:
+          type: integer
+        month:
+          type: integer
+        average_amount:
+          type: number
+          format: float
+
   responses:
     BadRequest:
       description: Request was not well-formed, see error details
@@ -144,6 +162,30 @@ components:
                 description: Message indicating a server error occurred
 
   parameters:
+    year:
+      name: year
+      in: query
+      description: Filter by year (YYYY)
+      required: false
+      schema:
+        type: integer
+    
+    month:
+      name: month
+      in: query
+      description: Filter by month (1-12)
+      required: false
+      schema:
+        type: integer
+
+    city:
+      name: city
+      in: query
+      required: false
+      description: Filter the results by the city
+      schema:
+        type: string
+
     limit:
       name: limit
       in: query
@@ -169,24 +211,15 @@ paths:
       description: Retrieves a list of transactions, possibly filtered by the requested criteria
       summary: Retrieve a list of (selected) transactions
       parameters:
-        - name: year
-          in: query
-          description: Filter by year (YYYY)
-          required: false
-          schema:
-            type: integer
-        - name: month
-          in: query
-          description: Filter by month (1-12)
-          required: false
-          schema:
-            type: integer
         - name: client_id
           in: query
           description: Filter by client ID
           required: false
           schema:
             type: integer
+        - $ref: "#/components/parameters/year"
+        - $ref: "#/components/parameters/month"
+        - $ref: "#/components/parameters/city"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/offset"
       responses:
@@ -333,12 +366,6 @@ paths:
       description: Retrieves the list of merchants, possibly filtered by the requested criteria
       summary: Rettrieve a list of (selected) merchants
       parameters:
-        - name: city
-          in: query
-          required: false
-          description: Filter the results by the city
-          schema:
-            type: string
         - name: state
           in: query
           required: false
@@ -357,6 +384,7 @@ paths:
           description: Filter the results by the zip code
           schema:
             type: integer
+        - $ref: "#/components/parameters/city"
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/offset"
 
@@ -404,6 +432,42 @@ paths:
             text/csv:
               schema:
                 $ref: "#/components/schemas/Merchant"
+
+        '204':
+          $ref: "#/components/responses/NoResults"
+
+        '400':
+          $ref: "#/components/responses/BadRequest"
+
+        '5XX':
+          $ref: "#/components/responses/ServerError"
+
+  /analytics/average:
+    get:
+      tags:
+        - Analytics
+      description: Getting the average amount per processed transaction filtered through some criterions
+      summary: Average amount per processed transaction
+      parameters:
+        - name: exclude_online
+          in: query
+          required: true
+          description: Whether to exclude online transactions or not
+          schema:
+            type: boolean
+        - $ref: "#/components/parameters/year"
+        - $ref: "#/components/parameters/month"
+        - $ref: "#/components/parameters/city"
+      responses:
+        '200':
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AverageTransactionAmount"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/AverageTransactionAmount"
 
         '204':
           $ref: "#/components/responses/NoResults"
