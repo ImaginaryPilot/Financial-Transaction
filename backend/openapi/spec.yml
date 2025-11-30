@@ -40,7 +40,7 @@ components:
             - Online Transaction
         merchant_id:
           type: object
-          # merchant object
+          $ref: "#/components/schemas/Merchant"
         errors:
           type: string
 
@@ -50,7 +50,7 @@ components:
         - raw_merchant_id
         - merchant_city
         - mcc
-      
+
       properties:
         id:
           type: integer
@@ -71,10 +71,6 @@ components:
           type: integer
           description: the type of shop it is
 
-
-        
-
-
   responses:
     BadRequest:
       description: Request was not well-formed, see error details
@@ -86,15 +82,68 @@ components:
               error-message:
                 type: string
                 description: Error message detailing the problem with the request
+        text/csv:
+          schema:
+            type: object
+            properties:
+              error-message:
+                type: string
+                description: Error message detailing the problem with the request
 
     NotFound:
       description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error-message:
+                type: string
+                description: Message indicating the resource was not found
+        text/csv:
+          schema:
+            type: object
+            properties:
+              error-message:
+                type: string
+                description: Message indicating the resource was not found
 
     NoResults:
       description: List empty; no results
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                title: No Results
+                description: Message indicating no results were found
+        text/csv:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Message indicating no results were found
 
     ServerError:
       description: Server error; no results, try again later
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error-message:
+                type: string
+                description: Message indicating a server error occurred
+        text/csv:
+          schema:
+            type: object
+            properties:
+              error-message:
+                type: string
+                description: Message indicating a server error occurred
 
 paths:
   /transactions:
@@ -104,8 +153,69 @@ paths:
       description: Retrieves a list of transactions, possibly filtered by the requested criteria
       summary: Retrieve a list of (selected) transactions
       parameters:
-        - in: query
-          name: year
+        - name: year
+          in: query
+          description: Filter by year (YYYY)
+          required: false
           schema:
             type: integer
-            
+        - name: month
+          in: query
+          description: Filter by month (1-12)
+          required: false
+          schema:
+            type: integer
+        - name: client_id
+          in: query
+          description: Filter by client ID
+          required: false
+          schema:
+            type: integer
+        # - ref limit
+        # - ref offset
+      responses:
+        "200":
+          description: A list of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+            text/csv:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+        "204":
+          $ref: "#/components/responses/NoResults"
+
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+        "5XX":
+          $ref: "#/components/responses/ServerError"
+
+    put:
+      tags:
+        - Transactions
+      description: Update a transaction's details. If the transaction ID does not exist, a new transaction will be created.
+      summary: Update a transaction
+      requestBody:
+        description: Transaction object that needs to be updated
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Transaction"
+      responses:
+        "200":
+          description: Transaction updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
