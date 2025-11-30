@@ -205,7 +205,7 @@ components:
       description: The maximum number of items to return. If not provided, all results are returned.
       schema:
         type: integer
-        maximum: 100
+        minimum: 1
 
     offset:
       name: offset
@@ -214,6 +214,7 @@ components:
       description: The number of items to skip before starting to collect the result set. If not provided, no items are skipped. Useful for pagination.
       schema:
         type: integer
+        minimum: 0
 
 paths:
   /transactions:
@@ -489,3 +490,110 @@ paths:
 
         "5XX":
           $ref: "#/components/responses/ServerError"
+
+  /analytics/total-per-day:
+    get:
+      tags:
+        - Analytics
+      description: Retrieves the total transaction amount per day, optionally filtered by year and month
+      summary: Retrieve the total transaction amount per day
+      parameters:
+        - $ref: "#/components/parameters/year"
+        - $ref: "#/components/parameters/month"
+        - $ref: "#/components/parameters/state"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+      responses:
+        "200":
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    date:
+                      type: string
+                      format: date
+                      description: The date of the transactions
+                    total_amount:
+                      type: number
+                      format: float
+                      description: The total amount of transactions for that date
+            text/csv:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    date:
+                      type: string
+                      format: date
+                    total_amount:
+                      type: number
+                      format: float
+
+  /analytics/top:
+    get:
+      tags:
+        - Analytics
+      description: Retrieves the top transactions by total transaction amount, optionally filtered by year and month
+      summary: Retrieve the top transactions by total transaction amount
+      parameters:
+        - name: order
+          in: query
+          description: Sort order of the results, either 'asc' for ascending (bottom) or 'desc' for descending (top). Default is 'desc'.
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+        - $ref: "#/components/parameters/year"
+        - name: last_m_years
+          in: query
+          description: Restrict results to the last M years. If provided, this parameter takes precedence over the 'year' parameter.
+          schema:
+            type: integer
+            minimum: 1
+        - name: include_online
+          in: query
+          description: Include online transactions in the results instead of city location. Default is false.
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    amount:
+                      type: number
+                    timestamp:
+                      type: string
+                      format: date-time
+                    city_or_online:
+                      type: string
+            text/csv:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    amount:
+                      type: number
+                    timestamp:
+                      type: string
+                      format: date-time
+                    city_or_online:
+                      type: string
