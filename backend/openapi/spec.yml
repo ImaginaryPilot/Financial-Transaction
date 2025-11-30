@@ -264,10 +264,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Transaction"
+
         "400":
           $ref: "#/components/responses/BadRequest"
+
         "404":
           $ref: "#/components/responses/NotFound"
+
+        "5XX":
+          $ref: "#/components/responses/ServerError"  
+
+    delete:
+      tags:
+        - Transactions
+      description: Deletes a transaction using the transaction ID
+      summary: Delete a transaction
+      responses:
+        "200":
+          description: Transaction deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+        "5XX":
+          $ref: "#/components/responses/ServerError"  
 
   /merchants:
     get:
