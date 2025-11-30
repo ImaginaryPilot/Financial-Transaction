@@ -213,30 +213,6 @@ paths:
         "5XX":
           $ref: "#/components/responses/ServerError"
 
-    put:
-      tags:
-        - Transactions
-      description: Update a transaction's details. If the transaction ID does not exist, a new transaction will be created.
-      summary: Update a transaction
-      requestBody:
-        description: Transaction object that needs to be updated
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Transaction"
-      responses:
-        "200":
-          description: Transaction updated successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Transaction"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "404":
-          $ref: "#/components/responses/NotFound"
-
   /transcations/{id}:
     parameters:
       - name: id
@@ -269,6 +245,29 @@ paths:
         '5XX':
           $ref: "#/components/responses/ServerError"
 
+    put:
+      tags:
+        - Transactions
+      description: Update a transaction's details. If the transaction ID does not exist, a new transaction will be created.
+      summary: Update a transaction
+      requestBody:
+        description: Transaction object that needs to be updated
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Transaction"
+      responses:
+        "200":
+          description: Transaction updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /merchants:
     get:
