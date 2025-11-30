@@ -26,23 +26,56 @@ components:
         date:
           type: string
           format: date-time
-          readOnly: true
+        client_id:
+          type: integer
+        card_id:
+          type: integer
         amount:
           type: number
           format: float
-        client_id:
-          type: string
-          format: uuid
         use_chip:
-          type: boolean
-        merchant_id:
           type: string
-          format: uuid
+          enum:
+            - Swipe Transaction
+            - Online Transaction
+        merchant_id:
+          type: object
+          # merchant object
+        errors:
+          type: string
 
+
+  responses:
+    BadRequest:
+      description: Request was not well-formed, see error details
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error-message:
+                type: string
+                description: Error message detailing the problem with the request
+
+    NotFound:
+      description: Resource not found
+
+    NoResults:
+      description: List empty; no results
+
+    ServerError:
+      description: Server error; no results, try again later
 
 paths:
-  /test:
+  /transactions:
     get:
-      responses:
-        "200":
-          description: OK
+      tags:
+        - Transactions
+      description: Retrieves a list of transactions, possibly filtered by the requested criteria
+      summary: Retrieve a list of (selected) transactions
+      parameters:
+        - in: query
+          name: year
+          schema:
+            type: integer
+            
