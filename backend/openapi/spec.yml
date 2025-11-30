@@ -40,8 +40,6 @@ components:
             - Online Transaction
         merchant_id:
           $ref: "#/components/schemas/Merchant"
-          type: object
-          $ref: "#/components/schemas/Merchant"
         errors:
           type: string
 
@@ -189,8 +187,8 @@ paths:
           required: false
           schema:
             type: integer
-        # - ref limit
-        # - ref offset
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
       responses:
         "200":
           description: A list of transactions
