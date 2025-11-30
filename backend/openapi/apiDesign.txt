@@ -1,0 +1,72 @@
+Transactions:
+   id,
+   date,
+   client_id,
+   amount,
+   use_chip,
+   merchant_UNIEKEID,
+   errors
+
+Merchants:
+   new UNIUQEW id,
+   old id,
+   merchant city
+   merchant state
+   merchant zip
+   mcc
+
+
+GET /transactions
+Description: Retrieve a list of transactions.
+Filters (query parameters):
+year (int, optional)
+month (int, optional)
+day (int, optional)
+client_id (int, optional)
+merchant_id (int, optional, for filtering by merchant)
+limit (int, optional)
+offset (int, optional)
+
+GET /transactions/id
+PUT update / if not exists create new requires, body transaction object
+DELETE, deletes transaction
+
+
+
+GET /merchants
+Description: Retrieve a list of merchants.
+Filters (query parameters):
+city (string, optional)
+state (string, optional)
+mcc (int, optional)
+zip (string, optional)
+limit (int, optional)
+offset (int, optional)
+
+GET /merchants/id 
+
+
+for req 3+
+
+GET /analytics/average
+Query parameters:
+city (string, required)
+month (int, optional)
+year (int, optional)
+exclude_online (boolean, default=true)
+
+GET /analytics/total
+Query parameters:
+state (string, required)
+month (int, required, e.g., 11 → all Novembers)
+year (int, optional)
+batch_size (int, optional, default=10, allowed=[10,20,50,100])
+
+GET /analytics/top
+Query parameters:
+type (string, required) → "top" or "bottom"
+N (int, required, >=1)
+year (int, optional)
+past_years (int, optional, >=1, to look at previous M years instead of a single year)
+type (string, required) → "city" or "online"
+

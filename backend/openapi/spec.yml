@@ -1,0 +1,48 @@
+openapi: "3.0.2"
+info:
+  title: Web Engineering big brain API
+  version: "1.0"
+  description: API for Web Engineering big brain project
+
+servers:
+  - url: https://api.server.test/v1
+
+components:
+  schemas:
+    Transaction:
+      type: object
+      required:
+        - id
+        - date
+        - amount
+        - client_id
+        - use_chip
+        - merchant_id
+
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date-time
+          readOnly: true
+        amount:
+          type: number
+          format: float
+        client_id:
+          type: string
+          format: uuid
+        use_chip:
+          type: boolean
+        merchant_id:
+          type: string
+          format: uuid
+
+
+paths:
+  /test:
+    get:
+      responses:
+        "200":
+          description: OK
