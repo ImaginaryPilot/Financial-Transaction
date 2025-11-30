@@ -39,6 +39,7 @@ components:
             - Swipe Transaction
             - Online Transaction
         merchant_id:
+          $ref: "#/components/schemas/Merchant"
           type: object
           $ref: "#/components/schemas/Merchant"
         errors:
@@ -145,6 +146,25 @@ components:
                 type: string
                 description: Message indicating a server error occurred
 
+  parameters:
+    limit:
+      name: limit
+      in: query
+      required: false
+      description: Limit the number of returned items
+      schema:
+        type: integer
+
+    offset:
+      name: offset
+      in: query
+      required: false
+      description: The number of items to skip before returning the items
+      schema:
+        type: integer
+
+    
+
 paths:
   /transactions:
     get:
@@ -219,3 +239,92 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+
+
+  /merchants:
+    get:
+      tags:
+        - Merchants
+      description: Retrieves the list of merchants, possibly filtered by the requested criteria
+      summary: Rettrieve a list of (selected) merchants
+      parameters:
+        - name: city
+          in: query
+          required: false
+          description: Filter the results by the city
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          description: Filter the results by the state
+          schema:
+            type: string
+        - name: mcc
+          in: query
+          required: false
+          description: Filter the results by the mcc
+          schema:
+            type: integer
+        - name: zip
+          in: query
+          required: false
+          description: Filter the results by the zip code
+          schema:
+            type: integer
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+
+      responses:
+        '200':
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Merchant"
+            text/csv:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Merchant"
+
+        '204':
+          $ref: "#/components/responses/NoResults"
+
+        '400':
+          $ref: "#/components/responses/BadRequest"
+
+        '5XX':
+          $ref: "#/components/responses/ServerError"
+
+  /merchants/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the merchant
+          schema:
+            type: integer
+
+      responses:
+        '200':
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Merchant"
+            text/csv:
+              schema:
+                $ref: "#/components/schemas/Merchant"
+
+        '204':
+          $ref: "#/components/responses/NoResults"
+
+        '400':
+          $ref: "#/components/responses/BadRequest"
+
+        '5XX':
+          $ref: "#/components/responses/ServerError"
