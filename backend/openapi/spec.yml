@@ -70,10 +70,6 @@ components:
           type: integer
           description: the type of shop it is
 
-
-        
-
-
   responses:
     BadRequest:
       description: Request was not well-formed, see error details
@@ -111,8 +107,6 @@ components:
       description: The number of items to skip before returning the items
       schema:
         type: integer
-
-    
 
 paths:
   /transactions:
