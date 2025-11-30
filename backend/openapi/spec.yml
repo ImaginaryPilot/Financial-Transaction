@@ -40,7 +40,7 @@ components:
             - Online Transaction
         merchant_id:
           type: object
-          # merchant object
+          $ref: "#/components/schemas/Merchant"
         errors:
           type: string
 
@@ -96,6 +96,25 @@ components:
     ServerError:
       description: Server error; no results, try again later
 
+  parameters:
+    limit:
+      name: limit
+      in: query
+      required: false
+      description: Limit the number of returned items
+      schema:
+        type: integer
+
+    offset:
+      name: offset
+      in: query
+      required: false
+      description: The number of items to skip before returning the items
+      schema:
+        type: integer
+
+    
+
 paths:
   /transactions:
     get:
@@ -108,4 +127,61 @@ paths:
           name: year
           schema:
             type: integer
-            
+
+  /merchants:
+    get:
+      tags:
+        - Merchants
+      description: Retrieves the list of merchants, possibly filtered by the requested criteria
+      summary: Rettrieve a list of (selected) merchants
+      parameters:
+        - name: city
+          in: query
+          required: false
+          description: Filter the results by the city
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          description: Filter the results by the state
+          schema:
+            type: string
+        - name: mcc
+          in: query
+          required: false
+          description: Filter the results by the mcc
+          schema:
+            type: integer
+        - name: zip
+          in: query
+          required: false
+          description: Filter the results by the zip code
+          schema:
+            type: integer
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+
+      responses:
+        '200':
+          description: "response successful"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Merchant"
+        '204':
+          $ref: "#/components/responses/NoResults"
+
+        '400':
+          $ref: "#/components/responses/BadRequest"
+
+        '5XX':
+          $ref: "#/components/responses/ServerError"
+
+
+        
+
+
+  
