@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RUG.WebEng.Group30.Backend;
+using RUG.WebEng.Group30.Backend.Models;
 
 namespace RUG.WebEng.Group30.Backend.Repositories;
 
@@ -9,14 +9,14 @@ public class TransactionRepository(DatabaseContext context) : IRepository<Transa
     
     public IQueryable<Transaction> SimpleCollection => _context.Transactions;
 
-    public async Task<bool> CreateAsync(Trasaction trasaction)
+    public async Task<bool> CreateAsync(Transaction transaction)
     {
         // Check whether name already exists
         // if(await _context.Transaction.AnyAsync(a => a.Name == trasaction.Name))
         //     return false;
 
         // Otherwise, create new entry
-        _context.Transactions.Add(trasaction);
+        _context.Transactions.Add(transaction);
         await _context.SaveChangesAsync();
         return true;
     }
@@ -35,5 +35,5 @@ public class TransactionRepository(DatabaseContext context) : IRepository<Transa
         return true;
     }
 
-    public async Task<Transaction?> FindAsync(int id) => await FullCollection.FirstOrDefaultAsync(t => t.Id == id);
+    public async Task<Transaction?> FindAsync(int id) => await SimpleCollection.FirstOrDefaultAsync(t => t.Id == id);
 }

@@ -5,8 +5,8 @@
 
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
-using RUG.WebEng.Movies.Models;
-using RUG.WebEng.Movies.Repositories;
+using RUG.WebEng.Group30.Backend.Models;
+using RUG.WebEng.Group30.Backend.Repositories;
 
 // We parse two "dotenv" files that contain the shared database/port configuration
 // for all parts of the application. Typically, you would configure a .NET app
@@ -49,9 +49,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // Add repository classes we created ourselves - see docs over there for more
 // We register them "scoped" so they are recreated for every new request - the
 // default for database connections
-builder.Services.AddScoped<MovieRepository>();
-builder.Services.AddScoped<ActorRepository>();
-builder.Services.AddScoped<LanguageRepository>();
+builder.Services.AddScoped<TransactionRepository>();
 
 // Say we will be using controller classes
 builder.Services.AddControllers().AddJsonOptions(options =>

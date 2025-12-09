@@ -12,4 +12,14 @@ public class Transaction
     public required int ClientId { get; set; }
     public required int CardId { get; set; }
     public required float Amount { get; set; }
+
+    public static Transaction FromDatabase(Models.Transaction transaction) =>
+        new()
+        {
+            Id = transaction.Id,
+            Date = transaction.Date,
+            ClientId = transaction.ClientId,
+            CardId = transaction.CardId,
+            Amount = transaction.Amount
+        };
 }
