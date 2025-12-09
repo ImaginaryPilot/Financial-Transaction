@@ -14,7 +14,7 @@ obj/
 *.log
 
 # Environment files
-.env
+*.env
 .env.*
 
 # Local Settings
