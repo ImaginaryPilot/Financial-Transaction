@@ -1,3 +1,25 @@
-.idea
-dataset/*
-.csv
+# IDEs
+.idea/
+.vscode/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Build Artifacts
+bin/
+obj/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Local Settings
+appsettings.Development.json
+
+# Dataset
+dataset/
+*.csv
