@@ -2,12 +2,12 @@ services:
   mariadb:
     image: mariadb:11.8-ubi
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: transactions
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: admin
+      MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DATABASE_NAME}
+      MYSQL_USER: ${DATABASE_USER}
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD}
     ports:
-      - "3306:3306"
+      - "${DATABASE_PORT}:${DATABASE_PORT}"
     volumes:
       - ./data/db:/var/lib/mysql
       - "./data/sql:/docker-entrypoint-initdb.d"
