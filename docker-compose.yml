@@ -1,0 +1,18 @@
+version: '3.9'
+services:
+  mariadb:
+    image: mariadb:11.8-ubi
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: transactions
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/db:/var/lib/mysql
+      - "./data/sql:/docker-entrypoint-initdb.d"
+    restart: always
+
+volumes:
+  mariadb_data:

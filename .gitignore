@@ -21,5 +21,6 @@ obj/
 appsettings.Development.json
 
 # Dataset
+/data/
 dataset/
 *.csv
