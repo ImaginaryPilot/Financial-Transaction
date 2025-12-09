@@ -9,7 +9,13 @@ public class Transaction
 
     [Required]
     public required DateTime Date { get; set; }
+
+    [Required]
     public required int ClientId { get; set; }
+
+    [Required]
     public required int CardId { get; set; }
+
+    [Required]
     public required float Amount { get; set; }
 }
