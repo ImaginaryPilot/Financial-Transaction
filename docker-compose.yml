@@ -1,4 +1,3 @@
-version: '3.9'
 services:
   mariadb:
     image: mariadb:11.8-ubi
@@ -14,5 +13,4 @@ services:
       - "./data/sql:/docker-entrypoint-initdb.d"
     restart: always
 
-volumes:
-  mariadb_data:
+  
