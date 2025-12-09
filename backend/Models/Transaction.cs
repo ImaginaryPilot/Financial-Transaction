@@ -1,4 +1,4 @@
-namespace RUG.WebEng.Group30Project.Backend.Models;
+namespace RUG.WebEng.Group30.Backend.Models;
 
 using System.ComponentModel.DataAnnotations;
 

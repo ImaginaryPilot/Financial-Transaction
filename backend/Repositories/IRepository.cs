@@ -26,5 +26,5 @@ public interface IRepository<T, TKey> where T : class
     // usecases, e.g. "FindMoviesByActor" or more general "FindByColumn". In this
     // case, I decided against that to limit the amount of boilerplate code.
     public IQueryable<T> SimpleCollection { get; }
-    public IQueryable<T> FullCollection { get; }
+    // public IQueryable<T> FullCollection { get; }
 }

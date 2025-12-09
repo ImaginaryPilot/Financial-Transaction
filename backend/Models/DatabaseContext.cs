@@ -1,4 +1,4 @@
-namespace RUG.WebEng.Group30Project.Backend.Models;
+namespace RUG.WebEng.Group30.Backend.Models;
 
 using Microsoft.EntityFrameworkCore;
 // A "DbContext" implementation represents a connection to the database through

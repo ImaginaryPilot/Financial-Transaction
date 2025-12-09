@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using RUG.WebEng.Group30Project.Backend;
+using RUG.WebEng.Group30.Backend;
 
-namespace RUG.WebEng.Group30Project.Backend.Repositories;
+namespace RUG.WebEng.Group30.Backend.Repositories;
 
 public class TransactionRepository(DatabaseContext context) : IRepository<Transaction, int>
 {

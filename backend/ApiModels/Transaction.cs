@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Swashbuckle.AspNetCore.Annotations;
 
-namespace RUG.WebEng.Group30Project.Backend.ApiModels;
+namespace RUG.WebEng.Group30.Backend.ApiModels;
 
 public class Transaction
 {
