@@ -19,30 +19,26 @@ public class TransactionsController : AbstractController
 
     [HttpGet]
     public ActionResult<IAsyncEnumerable<ApiModels.Transaction>> GetListAsync(
-        [FromQuery] Models.Paging<Transaction> paging // we support just paging
+        [FromQuery] Models.Paging<Transaction> paging
     )
     {
-        // We check that the query provided is valid
         if(!ModelState.IsValid)
             return BadRequest();
 
         var transactions = _transactions.SimpleCollection;
         transactions = paging.Apply(transactions);
 
-        // Here we do some async magic.
-        // Typically, you would asynchronously get all results from the database,
-        // then convert them, and then return them to the framework, so this function
-        // would itself be async.
-        //
-        // However, since C#9, we have support for async enumerables. That means that
-        // we can take the DB query and convert it into an async enumerable, which
-        // in practice allows us to start processing the entities while new results
-        // are coming in, in sort-of a stream/pipeline fashion! We pass this list
-        // to the framework and it will incrementally wait for the next item to arrive
-        // before converting it.
         return Ok(transactions
                     .AsAsyncEnumerable()
                     .Select(ApiModels.Transaction.FromDatabase)
                 );
     }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<ApiModels.Transaction>> GetActorAsync(int id) =>
+        await _transactions.FindAsync(id) switch
+        {
+            null => NotFound(),
+            var transaction => Ok(ApiModels.Transaction.FromDatabase(transaction))
+        };
 }
