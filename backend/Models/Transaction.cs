@@ -23,5 +23,6 @@ public class Transaction
     public required string UseChip { get; set; }
 
     public string? Errors { get; set; }
-    public int MerchantId { get; set; }
+    public long MerchantId { get; set; }
+    public Merchant Merchant { get; set; }
 }

@@ -45,9 +45,12 @@ public class DatabaseSeeder
                          .Where(r => r.Date.Year == 2010 || r.Date.Year == 2011 || r.Date.Year == 2012) // <-- filter 3 years
                          .ToList();
 
+        var transactionsList = new List<Transaction>();
+
         foreach (var r in records)
         {
             var existingMerchant = await context.Merchants
+                .AsNoTracking()
                 .FirstOrDefaultAsync(m => m.RawMerchantId == r.MerchantId 
                                     && m.MerchantCity == r.MerchantCity);
 
@@ -72,9 +75,10 @@ public class DatabaseSeeder
                 Merchant = merchant
             };
 
-            context.Transactions.Add(transaction);
+            transactionsList.Add(transaction);
         }
 
+        context.Transactions.AddRange(transactionsList);
         await context.SaveChangesAsync();
     }
 }

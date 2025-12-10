@@ -7,7 +7,8 @@ public class TransactionRepository(DatabaseContext context) : IRepository<Transa
 {
     protected DatabaseContext _context = context;
     
-    public IQueryable<Transaction> SimpleCollection => _context.Transactions;
+    public IQueryable<Transaction> SimpleCollection =>
+    _context.Transactions.Include(t => t.Merchant);
 
     public async Task<bool> CreateAsync(Transaction transaction)
     {

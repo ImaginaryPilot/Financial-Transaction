@@ -15,6 +15,8 @@ public class Transaction
     public required string UseChip { get; set; }
     public string? Errors { get; set; }
 
+    public Merchant Merchant { get; set; }
+
     public static Transaction FromDatabase(Models.Transaction transaction) =>
         new()
         {
@@ -24,6 +26,7 @@ public class Transaction
             CardId = transaction.CardId,
             Amount = transaction.Amount,
             UseChip = transaction.UseChip,
-            Errors = transaction.Errors
+            Errors = transaction.Errors, 
+            Merchant = Merchant.FromDatabase(transaction.Merchant)
         };
 }

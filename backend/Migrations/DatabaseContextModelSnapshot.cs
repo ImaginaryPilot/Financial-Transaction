@@ -22,6 +22,35 @@ namespace RUG.WebEng.Group30.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("RUG.WebEng.Group30.Backend.Models.Merchant", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Mcc")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MerchantCity")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("MerchantState")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("RawMerchantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Zip")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Merchants");
+                });
+
             modelBuilder.Entity("RUG.WebEng.Group30.Backend.Models.Transaction", b =>
                 {
                     b.Property<long>("Id")
@@ -42,13 +71,37 @@ namespace RUG.WebEng.Group30.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("Errors")
+                        .HasColumnType("longtext");
+
+                    b.Property<long>("MerchantId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("UseChip")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MerchantId");
+
                     b.ToTable("Transactions");
+                });
+
+            modelBuilder.Entity("RUG.WebEng.Group30.Backend.Models.Transaction", b =>
+                {
+                    b.HasOne("RUG.WebEng.Group30.Backend.Models.Merchant", "Merchant")
+                        .WithMany("Transactions")
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Merchant");
+                });
+
+            modelBuilder.Entity("RUG.WebEng.Group30.Backend.Models.Merchant", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 #pragma warning restore 612, 618
         }

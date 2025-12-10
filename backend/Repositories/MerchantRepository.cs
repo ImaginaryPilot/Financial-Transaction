@@ -12,11 +12,11 @@ public class MerchantRepository(DatabaseContext context) : IRepository<Merchant,
     public async Task<bool> CreateAsync(Merchant merchant)
     {
         // Check whether name already exists
-        if(await _context.Merchant.AnyAsync(m => m.RawMerchantId == merchant.RawMerchantId))
+        if(await _context.Merchants.AnyAsync(m => m.RawMerchantId == merchant.RawMerchantId))
             return false;
 
         // Otherwise, create new entry
-        _context.Merchant.Add(merchant);
+        _context.Merchants.Add(merchant);
         await _context.SaveChangesAsync();
         return true;
     }
