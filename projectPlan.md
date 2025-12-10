@@ -142,5 +142,5 @@ REQ_6 (Test and Run):
 ## Tools
 
 * Front End - Vue.js (TypeScript)
-* BackEnd - ASP.NET Web API (Python)
+* BackEnd - ASP.NET Web API (C#)
 * Deployment - Docker
