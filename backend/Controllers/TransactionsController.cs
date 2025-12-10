@@ -74,6 +74,21 @@ public class TransactionsController : AbstractController
         return Ok(ApiModels.Transaction.FromDatabase(existingTransaction));
     }
 
+    [HttpDelete("{id}")]
+    public async Task<ActionResult<ApiModels.Transaction>> DeleteTransactionAsync(int id)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        var existingTransaction = await _transactions.FindAsync(id);
+        if(existingTransaction == null)
+            return NotFound();
+
+        await _transactions.DeleteAsync(existingTransaction);
+
+        return NoContent();
+    }
+
     [HttpPost]
     public async Task<ActionResult<ApiModels.Transaction>> CreateTransactionAsync([FromBody] ApiModels.Transaction transactionModel)
     {
