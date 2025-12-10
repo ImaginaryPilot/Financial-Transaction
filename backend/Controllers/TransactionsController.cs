@@ -34,11 +34,29 @@ public class TransactionsController : AbstractController
                 );
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<ApiModels.Transaction>> GetActorAsync(int id) =>
-        await _transactions.FindAsync(id) switch
-        {
-            null => NotFound(),
-            var transaction => Ok(ApiModels.Transaction.FromDatabase(transaction))
-        };
+    [HttpGet("{id}", Name="GetTransactionById")]
+    public async Task<ActionResult<ApiModels.Transaction>> GetTransactionAsync(int id)
+    {
+        var transaction = await _transactions.FindAsync(id);
+        if (transaction == null)
+            return NotFound();
+        return Ok(ApiModels.Transaction.FromDatabase(transaction));
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ApiModels.Transaction>> CreateTransactionAsync([FromBody] ApiModels.Transaction transactionModel)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        var transaction = transactionModel.ToDatabase();
+        await _transactions.CreateAsync(transaction);
+
+        // Returns 201 Created with URL to the new transaction
+        return CreatedAtRoute(
+            "GetTransactionById", 
+            new { id = transaction.Id }, 
+            ApiModels.Transaction.FromDatabase(transaction)
+        );
+    }
 }

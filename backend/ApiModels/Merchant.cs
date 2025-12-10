@@ -24,4 +24,14 @@ public class Merchant
             Zip = merchant.Zip,
             Mcc = merchant.Mcc
         };
+
+    public Models.Merchant ToDatabase()=>
+        new Models.Merchant
+        {
+            RawMerchantId = this.RawMerchantId,
+            MerchantCity = this.MerchantCity,
+            MerchantState = this.MerchantState,
+            Zip = this.Zip,
+            Mcc = this.Mcc
+        };
 }

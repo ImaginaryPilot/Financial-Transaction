@@ -29,4 +29,16 @@ public class Transaction
             Errors = transaction.Errors, 
             Merchant = Merchant.FromDatabase(transaction.Merchant)
         };
+
+    public Models.Transaction ToDatabase()=>
+        new Models.Transaction
+        {
+            Date = this.Date,
+            ClientId = this.ClientId,
+            CardId = this.CardId,
+            Amount = this.Amount,
+            UseChip = this.UseChip,
+            Errors = this.Errors,
+            Merchant = this.Merchant.ToDatabase()
+        };
 }
