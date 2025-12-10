@@ -35,4 +35,13 @@ public class MerchantsController : AbstractController
                     .Select(ApiModels.Merchant.FromDatabase)
                 );
     }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<ApiModels.Merchant>> GetMerchantByRawIdAsync(int id)
+    {
+        var merchant = await _merchants.FindByRawIdAsync(id);
+        if (merchant == null)
+            return NotFound();
+        return Ok(ApiModels.Merchant.FromDatabase(merchant));
+    }
 }

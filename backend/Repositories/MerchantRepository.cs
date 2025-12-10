@@ -36,4 +36,8 @@ public class MerchantRepository(DatabaseContext context) : IRepository<Merchant,
     }
 
     public async Task<Merchant?> FindAsync(int id) => await SimpleCollection.FirstOrDefaultAsync(m => m.Id == id);
+
+    public async Task<Merchant?> FindByRawIdAsync(int rawMerchantId) =>
+    await SimpleCollection.FirstOrDefaultAsync(m => m.RawMerchantId == rawMerchantId);
+
 }
