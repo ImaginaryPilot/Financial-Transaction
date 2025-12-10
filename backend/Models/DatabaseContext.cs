@@ -12,9 +12,14 @@ using Microsoft.EntityFrameworkCore;
 public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbContext(options)
 {
     public DbSet<Transaction> Transactions { get; set; }
+    public DbSet<Merchant> Merchants { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // To include
+        modelBuilder.Entity<Transaction>()
+            .HasOne(t => t.Merchant)
+            .WithMany(m => m.Transactions)
+            .HasForeignKey(t => t.MerchantId)
+            .IsRequired();
     }
 }

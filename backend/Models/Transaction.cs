@@ -23,7 +23,5 @@ public class Transaction
     public required string UseChip { get; set; }
 
     public string? Errors { get; set; }
-
-    // [Foreign Key]
-    // public required long MerchantId { get; set; }
+    public int MerchantId { get; set; }
 }
