@@ -13,7 +13,7 @@ public class CSVTransaction
     public int MerchantId { get; set; }
     public string MerchantCity { get; set; }
     public string MerchantState { get; set; }
-    public int Zip { get; set; }
+    public string Zip { get; set; }
     public int Mcc { get; set; }
     public string Errors { get; set; }
 }

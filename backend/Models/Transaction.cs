@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 public class Transaction
 {
     [Key] // Indicates this is the primary key of the table
-    public int Id { get; init; }
+    public long Id { get; init; }
 
     [Required]
     public required DateTime Date { get; set; }
@@ -17,5 +17,13 @@ public class Transaction
     public required int CardId { get; set; }
 
     [Required]
-    public required float Amount { get; set; }
+    public required decimal Amount { get; set; }
+
+    [Required]
+    public required string UseChip { get; set; }
+
+    public string? Errors { get; set; }
+
+    // [Foreign Key]
+    // public required long MerchantId { get; set; }
 }

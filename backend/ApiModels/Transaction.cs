@@ -7,11 +7,12 @@ public class Transaction
 {
     [BindNever]
     [SwaggerSchema(ReadOnly = true)]
-    public int Id { get; init; }
+    public long Id { get; init; }
     public required DateTime Date { get; set; }
     public required int ClientId { get; set; }
     public required int CardId { get; set; }
-    public required float Amount { get; set; }
+    public required decimal Amount { get; set; }
+    public required string UseChip { get; set; }
 
     public static Transaction FromDatabase(Models.Transaction transaction) =>
         new()
@@ -20,6 +21,7 @@ public class Transaction
             Date = transaction.Date,
             ClientId = transaction.ClientId,
             CardId = transaction.CardId,
-            Amount = transaction.Amount
+            Amount = transaction.Amount,
+            UseChip = transaction.UseChip
         };
 }
