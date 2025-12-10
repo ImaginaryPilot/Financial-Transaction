@@ -13,6 +13,7 @@ public class Transaction
     public required int CardId { get; set; }
     public required decimal Amount { get; set; }
     public required string UseChip { get; set; }
+    public string? Errors { get; set; }
 
     public static Transaction FromDatabase(Models.Transaction transaction) =>
         new()
@@ -22,6 +23,7 @@ public class Transaction
             ClientId = transaction.ClientId,
             CardId = transaction.CardId,
             Amount = transaction.Amount,
-            UseChip = transaction.UseChip
+            UseChip = transaction.UseChip,
+            Errors = transaction.Errors
         };
 }
