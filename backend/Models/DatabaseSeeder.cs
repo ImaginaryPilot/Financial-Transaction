@@ -47,6 +47,19 @@ public class DatabaseSeeder
 
         foreach (var r in records)
         {
+            var existingMerchant = await context.Merchants
+                .FirstOrDefaultAsync(m => m.RawMerchantId == r.MerchantId 
+                                    && m.MerchantCity == r.MerchantCity);
+
+            var merchant = existingMerchant ?? new Merchant
+            {
+                RawMerchantId = r.MerchantId,
+                MerchantCity = r.MerchantCity,
+                MerchantState = string.IsNullOrWhiteSpace(r.MerchantState) ? null : r.MerchantState,
+                Zip = string.IsNullOrWhiteSpace(r.Zip) ? null : r.Zip,
+                Mcc = r.Mcc
+            };
+
             var transaction = new Transaction
             {
                 Id = r.Id,
@@ -54,7 +67,9 @@ public class DatabaseSeeder
                 ClientId = r.ClientId,
                 CardId = r.CardId,
                 Amount = ParseAmount(r.Amount),
-                UseChip = r.UseChip
+                UseChip = r.UseChip,
+                Errors = string.IsNullOrWhiteSpace(r.Errors) ? null : r.Errors,
+                Merchant = merchant
             };
 
             context.Transactions.Add(transaction);
