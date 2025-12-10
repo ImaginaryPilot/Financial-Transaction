@@ -43,6 +43,37 @@ public class TransactionsController : AbstractController
         return Ok(ApiModels.Transaction.FromDatabase(transaction));
     }
 
+    [HttpPut("{id}")]
+    public async Task<ActionResult<ApiModels.Transaction>> UpdateTransactionAsync(int id, [FromBody] ApiModels.Transaction transactionModel)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        var existingTransaction = await _transactions.FindAsync(id);
+        if (existingTransaction == null)
+            return NotFound();
+        
+        existingTransaction.Date = transactionModel.Date;
+        existingTransaction.ClientId = transactionModel.ClientId;
+        existingTransaction.CardId = transactionModel.CardId;
+        existingTransaction.Amount = transactionModel.Amount;
+        existingTransaction.UseChip = transactionModel.UseChip;
+        existingTransaction.Errors = transactionModel.Errors;
+
+        if (transactionModel.Merchant != null)
+        {
+            existingTransaction.Merchant.RawMerchantId = transactionModel.Merchant.RawMerchantId;
+            existingTransaction.Merchant.MerchantCity = transactionModel.Merchant.MerchantCity;
+            existingTransaction.Merchant.MerchantState = transactionModel.Merchant.MerchantState;
+            existingTransaction.Merchant.Zip = transactionModel.Merchant.Zip;
+            existingTransaction.Merchant.Mcc = transactionModel.Merchant.Mcc;
+        }
+
+        await _transactions.UpdateAsync(existingTransaction);
+
+        return Ok(ApiModels.Transaction.FromDatabase(existingTransaction));
+    }
+
     [HttpPost]
     public async Task<ActionResult<ApiModels.Transaction>> CreateTransactionAsync([FromBody] ApiModels.Transaction transactionModel)
     {
