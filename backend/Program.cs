@@ -50,6 +50,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // We register them "scoped" so they are recreated for every new request - the
 // default for database connections
 builder.Services.AddScoped<TransactionRepository>();
+builder.Services.AddScoped<MerchantRepository>();
 
 // Say we will be using controller classes
 builder.Services.AddControllers().AddJsonOptions(options =>

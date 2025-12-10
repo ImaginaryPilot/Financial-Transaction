@@ -26,21 +26,11 @@ public class MerchantsController : AbstractController
         if(!ModelState.IsValid)
             return BadRequest();
 
-        var merchant = _merchants.SimpleCollection;
-        merchant = paging.Apply(merchant);
+        var merchants = _merchants.SimpleCollection;
+        merchants = paging.Apply(merchants);
 
-        // Here we do some async magic.
-        // Typically, you would asynchronously get all results from the database,
-        // then convert them, and then return them to the framework, so this function
-        // would itself be async.
-        //
-        // However, since C#9, we have support for async enumerables. That means that
-        // we can take the DB query and convert it into an async enumerable, which
-        // in practice allows us to start processing the entities while new results
-        // are coming in, in sort-of a stream/pipeline fashion! We pass this list
-        // to the framework and it will incrementally wait for the next item to arrive
         // before converting it.
-        return Ok(merchant
+        return Ok(merchants
                     .AsAsyncEnumerable()
                     .Select(ApiModels.Merchant.FromDatabase)
                 );
