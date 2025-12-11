@@ -18,7 +18,7 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
     {
         modelBuilder.Entity<Transaction>()
             .HasOne(t => t.Merchant)
-            .WithMany(m => m.Transactions)
+            .WithMany()
             .HasForeignKey(t => t.MerchantId)
             .IsRequired();
     }
