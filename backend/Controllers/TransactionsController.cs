@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RUG.WebEng.Group30.Backend.Models;
@@ -10,23 +11,28 @@ namespace RUG.WebEng.Group30.Backend.Controllers;
 public class TransactionsController : AbstractController
 {
     private readonly TransactionRepository _transactions;
+    private readonly MerchantRepository _merchants;
 
-    public TransactionsController(TransactionRepository transactions)
-    {
-        _transactions = transactions;
-    }
-
-
-    [HttpGet]
-    public ActionResult<IAsyncEnumerable<ApiModels.Transaction>> GetListAsync(
-        [FromQuery] Models.Paging<Transaction> paging
+    public TransactionsController(
+        TransactionRepository transactions,
+        MerchantRepository merchants
     )
     {
-        if(!ModelState.IsValid)
+        _transactions = transactions;
+        _merchants = merchants;
+    }
+
+    // GET /transactions
+    [HttpGet]
+    public ActionResult<IAsyncEnumerable<ApiModels.Transaction>> GetListAsync(
+        [FromQuery] Models.Paging<Transaction> paging,
+        [FromQuery] RequestModels.Filter filter
+    )
+    {
+        if (!ModelState.IsValid)
             return BadRequest();
 
-        var transactions = _transactions.SimpleCollection;
-        transactions = paging.Apply(transactions);
+        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter, paging);
 
         return Ok(transactions
                     .AsAsyncEnumerable()
@@ -34,40 +40,91 @@ public class TransactionsController : AbstractController
                 );
     }
 
-    [HttpGet("{id}", Name="GetTransactionById")]
-    public async Task<ActionResult<ApiModels.Transaction>> GetTransactionAsync(int id)
-    {
-        var transaction = await _transactions.FindAsync(id);
-        if (transaction == null)
-            return NotFound();
-        return Ok(ApiModels.Transaction.FromDatabase(transaction));
-    }
-
-    [HttpPut("{id}")]
-    public async Task<ActionResult<ApiModels.Transaction>> UpdateTransactionAsync(int id, [FromBody] ApiModels.Transaction transactionModel)
+    // POST /transactions
+    [HttpPost]
+    public async Task<ActionResult<ApiModels.Transaction>> CreateTransactionAsync([FromBody] ApiModels.Transaction transactionModel)
     {
         if (!ModelState.IsValid)
             return BadRequest();
 
+        // Merchant info is required
+        if (transactionModel.Merchant == null)
+            return BadRequest("Merchant information is required");
+
+        // Find or create new merchant
+        // A unique merchant is: RawMerchantId + City + State + Zip + MCC
+        var merchant = await _merchants.SimpleCollection
+            .FirstOrDefaultAsync(m =>
+                m.RawMerchantId == transactionModel.Merchant.RawMerchantId &&
+                m.MerchantCity == transactionModel.Merchant.MerchantCity &&
+                m.MerchantState == transactionModel.Merchant.MerchantState &&
+                m.Zip == transactionModel.Merchant.Zip &&
+                m.Mcc == transactionModel.Merchant.Mcc
+            );
+
+        if (merchant == null)
+        {
+            merchant = new Merchant
+            {
+                RawMerchantId = transactionModel.Merchant.RawMerchantId,
+                MerchantCity = transactionModel.Merchant.MerchantCity,
+                MerchantState = transactionModel.Merchant.MerchantState,
+                Zip = transactionModel.Merchant.Zip,
+                Mcc = transactionModel.Merchant.Mcc
+            };
+            await _merchants.CreateAsync(merchant);
+        }
+
+        var transaction = new Transaction
+        {
+            Date = transactionModel.Date,
+            ClientId = transactionModel.ClientId,
+            CardId = transactionModel.CardId,
+            Amount = transactionModel.Amount,
+            UseChip = transactionModel.UseChip,
+            Errors = transactionModel.Errors,
+            MerchantId = merchant.Id,
+            Merchant = merchant  // Set navigation property for response
+        };
+
+        await _transactions.CreateAsync(transaction);
+
+        return CreatedAtRoute(
+            "GetTransactionById",
+            new { id = transaction.Id },
+            ApiModels.Transaction.FromDatabase(transaction)
+        );
+    }
+
+    // GET /transactions/{id}
+    [HttpGet("{id}", Name = "GetTransactionById")]
+    public async Task<ActionResult<ApiModels.Transaction>> GetTransactionAsync(int id) =>
+        await _transactions.FindAsync(id) switch
+        {
+            null => NotFound(),
+            var transaction => Ok(ApiModels.Transaction.FromDatabase(transaction))
+        };
+
+    // PUT /transactions/{id}
+    // Uses TransactionUpdate model, merchant cannot be changed
+    [HttpPut("{id}")]
+    public async Task<ActionResult<ApiModels.Transaction>> UpdateTransactionAsync(int id, [FromBody] ApiModels.TransactionUpdate updateModel)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        // Find existing transaction
         var existingTransaction = await _transactions.FindAsync(id);
         if (existingTransaction == null)
             return NotFound();
-        
-        existingTransaction.Date = transactionModel.Date;
-        existingTransaction.ClientId = transactionModel.ClientId;
-        existingTransaction.CardId = transactionModel.CardId;
-        existingTransaction.Amount = transactionModel.Amount;
-        existingTransaction.UseChip = transactionModel.UseChip;
-        existingTransaction.Errors = transactionModel.Errors;
 
-        if (transactionModel.Merchant != null)
-        {
-            existingTransaction.Merchant.RawMerchantId = transactionModel.Merchant.RawMerchantId;
-            existingTransaction.Merchant.MerchantCity = transactionModel.Merchant.MerchantCity;
-            existingTransaction.Merchant.MerchantState = transactionModel.Merchant.MerchantState;
-            existingTransaction.Merchant.Zip = transactionModel.Merchant.Zip;
-            existingTransaction.Merchant.Mcc = transactionModel.Merchant.Mcc;
-        }
+        // Update transaction fields, merchant cannot be changed
+        existingTransaction.Date = updateModel.Date;
+        existingTransaction.ClientId = updateModel.ClientId;
+        existingTransaction.CardId = updateModel.CardId;
+        existingTransaction.Amount = updateModel.Amount;
+        existingTransaction.UseChip = updateModel.UseChip;
+        existingTransaction.Errors = updateModel.Errors;
 
         await _transactions.UpdateAsync(existingTransaction);
 
@@ -75,34 +132,58 @@ public class TransactionsController : AbstractController
     }
 
     [HttpDelete("{id}")]
-    public async Task<ActionResult<ApiModels.Transaction>> DeleteTransactionAsync(int id)
+    public async Task<ActionResult> DeleteTransactionAsync(int id) =>
+        await _transactions.FindAsync(id) switch
+        {
+            null => NotFound(),
+            var transaction => await _transactions.DeleteAsync(transaction).ContinueWith(_ => NoContent())
+        }; 
+
+    // Nested class for request models - keeps related query logic together
+    public class RequestModels
     {
-        if (!ModelState.IsValid)
-            return BadRequest();
+        public class Filter : Models.IApiQuery<Transaction>
+        {
+            // Client ID must be positive
+            [Range(0, int.MaxValue, ErrorMessage = "ClientId must be a positive number")]
+            public int? ClientId { get; set; }
 
-        var existingTransaction = await _transactions.FindAsync(id);
-        if(existingTransaction == null)
-            return NotFound();
+            // Year should be reasonable
+            [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
+            public int? Year { get; set; }
 
-        await _transactions.DeleteAsync(existingTransaction);
+            // Month must be 1-12
+            [Range(1, 12, ErrorMessage = "Month must be between 1 and 12")]
+            public int? Month { get; set; }
 
-        return NoContent();
+            // Day must be 1-31
+            [Range(1, 31, ErrorMessage = "Day must be between 1 and 31")]
+            public int? Day { get; set; }
+
+            // City name
+            public string? City { get; set; }
+
+            // Card ID must be positive
+            [Range(0, int.MaxValue, ErrorMessage = "CardId must be a positive number")]
+            public int? CardId { get; set; }
+
+            // Merchant ID must be positive
+            [Range(0, int.MaxValue, ErrorMessage = "MerchantId must be a positive number")]
+            public int? MerchantId { get; set; }
+
+            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
+            {
+                if (ClientId != null) transactions = transactions.Where(t => t.ClientId == ClientId);
+                if (Year != null) transactions = transactions.Where(t => t.Date.Year == Year);
+                if (Month != null) transactions = transactions.Where(t => t.Date.Month == Month);
+                if (Day != null) transactions = transactions.Where(t => t.Date.Day == Day);
+                if (!string.IsNullOrEmpty(City)) transactions = transactions.Where(t => t.Merchant.MerchantCity.ToLower() == City.ToLower());
+                if (CardId != null) transactions = transactions.Where(t => t.CardId == CardId);
+                if (MerchantId != null) transactions = transactions.Where(t => t.MerchantId == MerchantId);
+
+                return transactions;
+            }
+        }
     }
 
-    [HttpPost]
-    public async Task<ActionResult<ApiModels.Transaction>> CreateTransactionAsync([FromBody] ApiModels.Transaction transactionModel)
-    {
-        if (!ModelState.IsValid)
-            return BadRequest();
-
-        var transaction = transactionModel.ToDatabase();
-        await _transactions.CreateAsync(transaction);
-
-        // Returns 201 Created with URL to the new transaction
-        return CreatedAtRoute(
-            "GetTransactionById", 
-            new { id = transaction.Id }, 
-            ApiModels.Transaction.FromDatabase(transaction)
-        );
-    }
 }
