@@ -63,7 +63,7 @@ public class MerchantsController : AbstractController
                 if (Zip != null) merchants = merchants.Where(m => m.Zip != null && m.Zip == Zip);
                 if (RawId != null) merchants = merchants.Where(m => m.RawMerchantId == RawId);
                 if (State != null) merchants = merchants.Where(m => m.MerchantState != null && m.MerchantState.ToLower() == State.ToLower());
-                if (City != null) merchants = merchants.Where(m => m.MerchantCity != null && m.MerchantCity.ToLower().Contains(City.ToLower()));
+                if (City != null) merchants = merchants.Where(m => m.MerchantCity != null && m.MerchantCity.ToLower() == City.ToLower());
 
                 return merchants;
             }
