@@ -28,7 +28,7 @@ necessary.
 * [x] D3 (**December 12th 2025**): Functioning but not necessarily complete back-end of the application that can be deployed
   through a Dockerfile and/or docker compose.
 
-* [ ] Extra Soft deadline D3.5 (**December 12th 2025**): Functioning and complete back-end. 
+* [ ] Extra Soft deadline D3.5 (**December 19th 2025**): Functioning and complete back-end. 
 
 * D4 (**January 6th 2025**): Functioning but not necessarily complete front-end of the application that can also be deployed
   through a Dockerfile and/or docker compose. This can be the same Dockerfile as for the front-end, or a separate one.
