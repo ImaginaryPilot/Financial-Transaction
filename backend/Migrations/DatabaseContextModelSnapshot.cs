@@ -43,8 +43,8 @@ namespace RUG.WebEng.Group30.Migrations
                     b.Property<int>("RawMerchantId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Zip")
-                        .HasColumnType("longtext");
+                    b.Property<int?>("Zip")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -91,17 +91,12 @@ namespace RUG.WebEng.Group30.Migrations
             modelBuilder.Entity("RUG.WebEng.Group30.Backend.Models.Transaction", b =>
                 {
                     b.HasOne("RUG.WebEng.Group30.Backend.Models.Merchant", "Merchant")
-                        .WithMany("Transactions")
+                        .WithMany()
                         .HasForeignKey("MerchantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Merchant");
-                });
-
-            modelBuilder.Entity("RUG.WebEng.Group30.Backend.Models.Merchant", b =>
-                {
-                    b.Navigation("Transactions");
                 });
 #pragma warning restore 612, 618
         }
