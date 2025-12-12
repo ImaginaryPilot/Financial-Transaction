@@ -1,16 +1,36 @@
 services:
   mariadb:
+    container_name: mariadb
     image: mariadb:11.8-ubi
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${DATABASE_NAME}
-      MYSQL_USER: ${DATABASE_USER}
-      MYSQL_PASSWORD: ${DATABASE_PASSWORD}
-    ports:
-      - "${DATABASE_PORT}:${DATABASE_PORT}"
+    environment: # Configuration of the database server as specified in their README
+      MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PASSWORD:?}
+      MYSQL_DATABASE: ${DATABASE_NAME:?}
+      MYSQL_USER: ${DATABASE_USER:?}
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD:?}
+    ports: # We expose the database on the port specified in the .env file
+      - ${DATABASE_PORT:-3306}:3306
     volumes:
+      # We store the database files in ./data/db in our repository
       - ./data/db:/var/lib/mysql
+      # We mount the SQL dump files in ./data/sql to automatically seed the database
       - "./data/sql:/docker-entrypoint-initdb.d"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     restart: always
 
-  
+  backend:
+    container_name: backend
+    build: # We specify how to build the image name given above: by building the Dockerfile in the directory specified
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on: # The backend will wait until the database is healthy
+      mariadb:
+        condition: service_healthy
+    environment:
+      - ConnectionStrings__DefaultConnection=server=mariadb;port=3306;database=${DATABASE_NAME:?};user=${DATABASE_USER:?};password=${DATABASE_PASSWORD:?}
+    ports: # We expose this backend on the port specified in the .env file
+      - ${BACKEND_DOTNET_PORT:?}:8080
+    restart: on-failure
