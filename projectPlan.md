@@ -22,12 +22,13 @@ necessary.
   with the exception of the final (D5) deliverable which has a fixed deadline.
 
 
-* D2 (**December 2nd 2025**): API design and, optionally, specification.
+* [x] D2 (**December 2nd 2025**): API design and, optionally, specification.
 
 
-* D3 (**December 12th 2025**): Functioning but not necessarily complete back-end of the application that can be deployed
+* [x] D3 (**December 12th 2025**): Functioning but not necessarily complete back-end of the application that can be deployed
   through a Dockerfile and/or docker compose.
 
+* [ ] Extra Soft deadline D3.5 (**December 12th 2025**): Functioning and complete back-end. 
 
 * D4 (**January 6th 2025**): Functioning but not necessarily complete front-end of the application that can also be deployed
   through a Dockerfile and/or docker compose. This can be the same Dockerfile as for the front-end, or a separate one.
