@@ -15,7 +15,7 @@ public class Merchant
 
     public string? MerchantState { get; set; }
 
-    public string? Zip { get; set; }
+    public int? Zip { get; set; }
 
     [Required]
     public required int Mcc { get; set; }

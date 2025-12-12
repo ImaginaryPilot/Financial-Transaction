@@ -11,7 +11,7 @@ public class Merchant
     public required int RawMerchantId { get; set; }
     public required string MerchantCity { get; set; }
     public string? MerchantState { get; set; }
-    public string? Zip { get; set; }
+    public int? Zip { get; set; }
     public required int Mcc { get; set; }
 
     public static Merchant FromDatabase(Models.Merchant merchant) =>

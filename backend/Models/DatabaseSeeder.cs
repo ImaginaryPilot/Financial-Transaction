@@ -37,7 +37,7 @@ public class DatabaseSeeder
         // Load existing merchants (no tracking)
         var existingMerchants = await context.Merchants.AsNoTracking().ToListAsync();
         var merchantLookup = existingMerchants
-            .ToDictionary(m => (m.RawMerchantId, m.MerchantCity, m.MerchantState ?? string.Empty, m.Zip ?? string.Empty, m.Mcc), m => m);
+            .ToDictionary(m => (m.RawMerchantId, m.MerchantCity, m.MerchantState ?? string.Empty, m.Zip ?? 0, m.Mcc), m => m);
 
         // Batch settings
         const int transactionBatchSize = 500;  // Reduced from 5000 to avoid deadlocks
@@ -58,18 +58,18 @@ public class DatabaseSeeder
                 continue;
 
             // Merchant lookup or create new
-            if (!merchantLookup.TryGetValue((r.MerchantId, r.MerchantCity, r.MerchantState ?? string.Empty, r.Zip ?? string.Empty, r.Mcc), out var merchant))
+            if (!merchantLookup.TryGetValue((r.MerchantId, r.MerchantCity, r.MerchantState ?? string.Empty, r.Zip ?? 0, r.Mcc), out var merchant))
             {
                 merchant = new Merchant
                 {
                     RawMerchantId = r.MerchantId,
                     MerchantCity = r.MerchantCity,
                     MerchantState = string.IsNullOrWhiteSpace(r.MerchantState) ? null : r.MerchantState,
-                    Zip = string.IsNullOrWhiteSpace(r.Zip) ? null : r.Zip,
+                    Zip = r.Zip,
                     Mcc = r.Mcc
                 };
 
-                merchantLookup[(r.MerchantId, r.MerchantCity, r.MerchantState ?? string.Empty, r.Zip ?? string.Empty, r.Mcc)] = merchant;
+                merchantLookup[(r.MerchantId, r.MerchantCity, r.MerchantState ?? string.Empty, r.Zip ?? 0, r.Mcc)] = merchant;
                 merchantCount++;
             }
 
