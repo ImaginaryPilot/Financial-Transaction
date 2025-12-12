@@ -81,24 +81,6 @@ components:
           type: integer
           description: The type of shop it is.
 
-    AverageTransactionAmount:
-      type: object
-      required:
-        - city
-        - year
-        - month
-        - average_amount
-      properties:
-        city:
-          type: string
-        year:
-          type: integer
-        month:
-          type: integer
-        average_amount:
-          type: number
-          format: float
-
   responses:
     BadRequest:
       description: Request was not well-formed, see error details
@@ -379,10 +361,9 @@ paths:
         "5XX":
           $ref: "#/components/responses/ServerError"
 
-
-  /clients/{client_id}/transactions:
+  /clients/{id}/transactions:
     parameters:
-      - name: client_id
+      - name: id
         in: path
         required: true
         description: The ID of the client whose transactions are requested
@@ -391,8 +372,8 @@ paths:
 
     get:
       tags:
-        - Transactions
-      summary: Retrieve all transactions for a specific client filtered by month and year
+        - Clients
+      summary: Retrieve all transactions for a specific client
       description: Returns all transactions of client filtered by year and month.
       parameters:
         - $ref: "#/components/parameters/year"
@@ -419,11 +400,11 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "5XX":
           $ref: "#/components/responses/ServerError"
-          
+
     delete:
       tags:
-        - Transactions
-      summary: Delete all transactions for a specific client, filtered by month and year
+        - Clients
+      summary: Delete all transactions for a specific client
       description: Deletes all transactions matching the client ID and filter criteria.
       parameters:
         - $ref: "#/components/parameters/year"
@@ -449,7 +430,6 @@ paths:
           $ref: "#/components/responses/NotFound"
         "5XX":
           $ref: "#/components/responses/ServerError"
-
 
   /merchants:
     get:
@@ -511,6 +491,8 @@ paths:
     get:
       tags:
         - Merchants
+      summary: Retrieve a selected merchant
+      description: Retrieves the merchant with the given id
       responses:
         "200":
           description: "response successful"
@@ -550,10 +532,18 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AverageTransactionAmount"
+                type: object
+                properties:
+                  average_amount:
+                    type: number
+                    format: float
             text/csv:
               schema:
-                $ref: "#/components/schemas/AverageTransactionAmount"
+                type: object
+                properties:
+                  average_amount:
+                    type: number
+                    format: float
 
         "204":
           $ref: "#/components/responses/NoResults"
