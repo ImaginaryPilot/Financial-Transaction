@@ -50,6 +50,39 @@ public class AnalyticsController : AbstractController
         return Ok(results);
     }
 
+    // GET /analytics/total
+    [HttpGet("total")]
+    public async Task<IActionResult> GetTotalAmount(
+        [FromQuery] RequestModels.TotalFilter filter,
+        [FromQuery] Models.Paging<Transaction> paging
+    )
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter);
+
+        var results = await transactions
+            .GroupBy(t => new
+            {
+                State = t.Merchant.MerchantState,
+                Date = t.Date.Date
+            })
+            .Select(g => new
+            {
+                state = g.Key.State,
+                date = g.Key.Date,
+                total_amount = Math.Round(g.Sum(t => t.Amount), 2)
+            })
+            .OrderBy(r => r.date)
+            .ThenBy(r => r.state)
+            .Skip(paging.Offset)
+            .Take(paging.Limit)
+            .ToListAsync();
+
+        return Ok(results);
+    }
+
     // Nested class for request models - keeps related query logic together
     public class RequestModels
     {
@@ -101,5 +134,31 @@ public class AnalyticsController : AbstractController
             }
         }
 
+        // Filter for /analytics/total endpoint
+        public class TotalFilter : BaseAnalyticsFilter
+        {
+            public bool ExcludeOnline { get; set; } = false;
+            // Year should be reasonable
+            [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
+            public int? Year { get; set; }
+
+            // Month must be 1-12
+            [Range(1, 12, ErrorMessage = "Month must be between 1 and 12")]
+            public int? Month { get; set; }
+
+            // State name
+            [Required(AllowEmptyStrings = false, ErrorMessage = "State cannot be empty")]
+            public string? State { get; set; }
+
+            protected override IQueryable<Transaction> ApplySpecificFilters(IQueryable<Transaction> transactions)
+            {
+                if (ExcludeOnline) transactions = transactions.Where(t => t.UseChip != "Online Transaction");
+                if (Year != null) transactions = transactions.Where(t => t.Date.Year == Year);
+                if (Month != null) transactions = transactions.Where(t => t.Date.Month == Month);
+                if (!string.IsNullOrEmpty(State)) transactions = transactions.Where(t => t.Merchant.MerchantState == State);
+
+                return transactions;
+            }
+        }
     }
 }
