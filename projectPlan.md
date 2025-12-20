@@ -22,12 +22,13 @@ necessary.
   with the exception of the final (D5) deliverable which has a fixed deadline.
 
 
-* D2 (**December 2nd 2025**): API design and, optionally, specification.
+* [x] D2 (**December 2nd 2025**): API design and, optionally, specification.
 
 
-* D3 (**December 12th 2025**): Functioning but not necessarily complete back-end of the application that can be deployed
+* [x] D3 (**December 12th 2025**): Functioning but not necessarily complete back-end of the application that can be deployed
   through a Dockerfile and/or docker compose.
 
+* [ ] Extra Soft deadline D3.5 (**December 19th 2025**): Functioning and complete back-end. 
 
 * D4 (**January 6th 2025**): Functioning but not necessarily complete front-end of the application that can also be deployed
   through a Dockerfile and/or docker compose. This can be the same Dockerfile as for the front-end, or a separate one.
@@ -72,23 +73,21 @@ These are certain goals this project plan should aim to achieve for a refined pr
 
 #### REQ_1 (Design and Document RESTful API):
 
-1. [ ] Retrieve, create, update, or delete a transaction identified by its unique id [SC#01]
-2. [ ] Retrieve and delete all available transactions for a specific client (identified by their client id), filtered
+1. [X] Retrieve, create, update, or delete a transaction identified by its unique id [SC#01]
+2. [X] Retrieve and delete all available transactions for a specific client (identified by their client id), filtered
    for a
    specific month and year [SC#02]
-3. [ ] Retrieve the average amount per processed transaction (in USD) in a given city per month and year, excluding
+3. [X] Retrieve the average amount per processed transaction (in USD) in a given city per month and year, excluding
    online
    transactions [SC#03]
-4. [ ] Retrieve the total amount in process transactions (in USD) per day at a given US state and for a given calendar
+4. [X] Retrieve the total amount in process transactions (in USD) per day at a given US state and for a given calendar
    month (e.g. all available Novembers), returned in batches of M = {10, 20, 50, 100} [SC#04]
-5. [ ] Retrieve the top or bottom N, N ≥ 1 maximum transaction amounts across all data either for a specific year or for
+5. [X] Retrieve the top or bottom N, N ≥ 1 maximum transaction amounts across all data either for a specific year or for
    the
    previous M, M ≥ 1 years, including the information about the specific moment (read: timestamp) and the city where
    this transaction took place or whether this transaction took place online (but not both). [SC#05]
-6. [ ] Implementing additional endpoints to the API of sufficient complexity and utility, and offering them as features
-   in
-   the
-   UI front-end . [SC#06]
+6. [X] Implementing additional endpoints to the API of sufficient complexity and utility, and offering them as features
+   in the UI front-end . [SC#06]
 
 #### REQ_2 (Design each API endpoint):
 
@@ -144,5 +143,5 @@ REQ_6 (Test and Run):
 ## Tools
 
 * Front End - Vue.js (TypeScript)
-* BackEnd - FastAPI (Python)
+* BackEnd - ASP.NET Web API (C#)
 * Deployment - Docker
