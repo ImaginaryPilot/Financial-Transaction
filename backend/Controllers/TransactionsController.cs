@@ -26,8 +26,8 @@ public class TransactionsController : AbstractController
     [HttpGet]
     public ActionResult<IAsyncEnumerable<ApiModels.Transaction>> GetListAsync(
         [FromQuery] Models.Paging<Transaction> paging,
-        [FromQuery] RequestModels.Filter filter,
-        [FromQuery] RequestModels.Order order,
+        [FromQuery] RequestModels.TransactionsFilter filter,
+        [FromQuery] RequestModels.TransactionsOrder order,
         [FromQuery] Models.ErrorFilter errorFilter,
         [FromQuery] Models.OnlineFilter onlineFilter
     )
@@ -105,6 +105,19 @@ public class TransactionsController : AbstractController
         );
     }
 
+    [HttpDelete]
+    public async Task<ActionResult> DeleteTransactionsBulkAsync([FromQuery] RequestModels.TransactionsBulkDeleteFilter filter)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        var query = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter);
+
+        var count = await query.ExecuteDeleteAsync();
+        return Ok(new { deletedCount = count });
+
+    }
+
     // GET /transactions/{id}
     [HttpGet("{id}", Name = "GetTransactionById")]
     public async Task<ActionResult<ApiModels.Transaction>> GetTransactionAsync(int id) =>
@@ -146,12 +159,12 @@ public class TransactionsController : AbstractController
         {
             null => NotFound(),
             var transaction => await _transactions.DeleteAsync(transaction).ContinueWith(_ => NoContent())
-        }; 
+        };
 
     // Nested class for request models - keeps related query logic together
     public class RequestModels
     {
-        public class Filter : Models.IApiQuery<Transaction>
+        public class TransactionsFilter : Models.IApiQuery<Transaction>
         {
             // Client ID must be positive
             [Range(0, int.MaxValue, ErrorMessage = "ClientId must be a positive number")]
@@ -187,19 +200,19 @@ public class TransactionsController : AbstractController
             public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
             {
                 if (ClientId != null) transactions = transactions.Where(t => t.ClientId == ClientId);
-                
+
                 if (Year.HasValue)
                 {
                     transactions = transactions.Where(t => t.Date.Year == Year.Value);
                 }
-                
+
                 if (PreviousYears.HasValue)
                 {
                     var currentYear = DateTime.Now.Year;
                     var startYear = currentYear - PreviousYears.Value;
                     transactions = transactions.Where(t => t.Date.Year > startYear && t.Date.Year <= currentYear);
                 }
-                
+
                 if (Month != null) transactions = transactions.Where(t => t.Date.Month == Month);
                 if (Day != null) transactions = transactions.Where(t => t.Date.Day == Day);
                 if (!string.IsNullOrEmpty(City)) transactions = transactions.Where(t => t.Merchant.MerchantCity.ToLower() == City.ToLower());
@@ -209,7 +222,7 @@ public class TransactionsController : AbstractController
             }
         }
 
-        public class Order : Models.IApiQuery<Transaction>
+        public class TransactionsOrder : Models.IApiQuery<Transaction>
         {
             [BindProperty(Name = "order-by")]
             public Column? By { get; set; }
@@ -235,6 +248,29 @@ public class TransactionsController : AbstractController
                     (Column.MerchantId, Dir.Desc) => transactions.OrderByDescending(t => t.MerchantId),
                     _ => transactions, // No ordering if not specified
                 };
+        }
+
+        public class TransactionsBulkDeleteFilter : Models.IApiQuery<Transaction>
+        {
+            [Required]
+            [Range(0, int.MaxValue, ErrorMessage = "ClientId must be a positive number")]
+            public int? ClientId { get; set; }
+
+            // Year should be reasonable
+            [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
+            public int? Year { get; set; }
+
+            // Month must be 1-12
+            [Range(1, 12, ErrorMessage = "Month must be between 1 and 12")]
+            public int? Month { get; set; }
+
+            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
+            {
+                if (ClientId != null) transactions = transactions.Where(t => t.ClientId == ClientId.Value);
+                if (Year != null) transactions = transactions.Where(t => t.Date.Year == Year.Value);
+                if (Month != null) transactions = transactions.Where(t => t.Date.Month == Month.Value);
+                return transactions;
+            }
         }
     }
 
