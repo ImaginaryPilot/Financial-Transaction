@@ -26,13 +26,20 @@ public class TransactionsController : AbstractController
     [HttpGet]
     public ActionResult<IAsyncEnumerable<ApiModels.Transaction>> GetListAsync(
         [FromQuery] Models.Paging<Transaction> paging,
-        [FromQuery] RequestModels.Filter filter
+        [FromQuery] RequestModels.Filter filter,
+        [FromQuery] RequestModels.Order order
     )
     {
         if (!ModelState.IsValid)
             return BadRequest();
 
-        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter, paging);
+        // year and previous years are mutually exclusive
+        if (filter.Year.HasValue && filter.PreviousYears.HasValue)
+        {
+            return BadRequest(new { error = "Year and PreviousYears parameters are mutually exclusive. Please provide only one." });
+        }
+
+        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter, order, paging);
 
         return Ok(transactions
                     .AsAsyncEnumerable()
@@ -49,7 +56,7 @@ public class TransactionsController : AbstractController
 
         // Merchant info is required
         if (transactionModel.Merchant == null)
-            return BadRequest("Merchant information is required");
+            return BadRequest(new { error = "Merchant information is required" });
 
         // Find or create new merchant
         // A unique merchant is: RawMerchantId + City + State + Zip + MCC
@@ -152,6 +159,10 @@ public class TransactionsController : AbstractController
             [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
             public int? Year { get; set; }
 
+            // Filter by previous M years from current year (mutually exclusive with Year)
+            [Range(1, 100, ErrorMessage = "PreviousYears must be between 1 and 100")]
+            public int? PreviousYears { get; set; }
+
             // Month must be 1-12
             [Range(1, 12, ErrorMessage = "Month must be between 1 and 12")]
             public int? Month { get; set; }
@@ -171,18 +182,77 @@ public class TransactionsController : AbstractController
             [Range(0, int.MaxValue, ErrorMessage = "MerchantId must be a positive number")]
             public int? MerchantId { get; set; }
 
+            // Filter by error status: true = only errors, false = only no errors, null = include both
+            public bool? HasErrors { get; set; }
+
+            // Filter by online status: true = only online, false = only non-online, null = include both
+            public bool? IsOnline { get; set; }
+
             public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
             {
                 if (ClientId != null) transactions = transactions.Where(t => t.ClientId == ClientId);
-                if (Year != null) transactions = transactions.Where(t => t.Date.Year == Year);
+                
+                if (Year.HasValue)
+                {
+                    transactions = transactions.Where(t => t.Date.Year == Year.Value);
+                }
+                
+                if (PreviousYears.HasValue)
+                {
+                    var currentYear = DateTime.Now.Year;
+                    var startYear = currentYear - PreviousYears.Value;
+                    transactions = transactions.Where(t => t.Date.Year > startYear && t.Date.Year <= currentYear);
+                }
+                
                 if (Month != null) transactions = transactions.Where(t => t.Date.Month == Month);
                 if (Day != null) transactions = transactions.Where(t => t.Date.Day == Day);
                 if (!string.IsNullOrEmpty(City)) transactions = transactions.Where(t => t.Merchant.MerchantCity.ToLower() == City.ToLower());
                 if (CardId != null) transactions = transactions.Where(t => t.CardId == CardId);
                 if (MerchantId != null) transactions = transactions.Where(t => t.MerchantId == MerchantId);
-
+                if (HasErrors != null)
+                {
+                    if (HasErrors.Value)
+                        transactions = transactions.Where(t => t.Errors != null && t.Errors != "");
+                    else
+                        transactions = transactions.Where(t => t.Errors == null || t.Errors == "");
+                }
+                if (IsOnline != null)
+                {
+                    if (IsOnline.Value)
+                        transactions = transactions.Where(t => t.UseChip == "Online Transaction");
+                    else
+                        transactions = transactions.Where(t => t.UseChip != "Online Transaction");
+                }
                 return transactions;
             }
+        }
+
+        public class Order : Models.IApiQuery<Transaction>
+        {
+            [BindProperty(Name = "order-by")]
+            public Column? By { get; set; }
+
+            [BindProperty(Name = "order-dir")]
+            public Dir? Direction { get; set; } = Dir.Asc;
+
+            public enum Dir { Asc, Desc }
+            public enum Column { Date, Amount, ClientId, CardId, MerchantId }
+
+            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions) =>
+                (By, Direction) switch
+                {
+                    (Column.Date, Dir.Asc) => transactions.OrderBy(t => t.Date),
+                    (Column.Date, Dir.Desc) => transactions.OrderByDescending(t => t.Date),
+                    (Column.Amount, Dir.Asc) => transactions.OrderBy(t => t.Amount),
+                    (Column.Amount, Dir.Desc) => transactions.OrderByDescending(t => t.Amount),
+                    (Column.ClientId, Dir.Asc) => transactions.OrderBy(t => t.ClientId),
+                    (Column.ClientId, Dir.Desc) => transactions.OrderByDescending(t => t.ClientId),
+                    (Column.CardId, Dir.Asc) => transactions.OrderBy(t => t.CardId),
+                    (Column.CardId, Dir.Desc) => transactions.OrderByDescending(t => t.CardId),
+                    (Column.MerchantId, Dir.Asc) => transactions.OrderBy(t => t.MerchantId),
+                    (Column.MerchantId, Dir.Desc) => transactions.OrderByDescending(t => t.MerchantId),
+                    _ => transactions, // No ordering if not specified
+                };
         }
     }
 
