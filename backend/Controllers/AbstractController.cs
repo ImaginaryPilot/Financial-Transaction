@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using RUG.WebEng.Group30.Backend.Models;
 
 // I typically create an "AbstractController" abstract class that serves
 // as a common source for all controllers that does some shared functionality.
@@ -41,6 +42,42 @@ public abstract class AbstractController : ControllerBase
             public int Offset { get; set; } = 0;
 
             public IQueryable<T> Apply(IQueryable<T> items) => items.Skip(Offset).Take(Limit);
+        }
+
+        public class ErrorFilter : IApiQuery<Transaction>
+        {
+            // Filter by error status: true = only errors, false = only no errors, null = include both
+            public bool? HasErrors { get; set; }
+
+            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
+            {
+                if (HasErrors != null)
+                {
+                    if (HasErrors.Value)
+                        transactions = transactions.Where(t => t.Errors != null && t.Errors != "");
+                    else
+                        transactions = transactions.Where(t => t.Errors == null || t.Errors == "");
+                }
+                return transactions;
+            }
+        }
+
+        public class OnlineFilter : IApiQuery<Transaction>
+        {
+            // Filter by online status: true = only online, false = only non-online, null = include both
+            public bool? IsOnline { get; set; }
+
+            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
+            {
+                if (IsOnline.HasValue)
+                {
+                    if (IsOnline.Value)
+                        transactions = transactions.Where(t => t.UseChip == "Online Transaction");
+                    else
+                        transactions = transactions.Where(t => t.UseChip != "Online Transaction");
+                }
+                return transactions;
+            }
         }
     }
 }

@@ -20,13 +20,14 @@ public class AnalyticsController : AbstractController
     // GET /analytics/average
     [HttpGet("average")]
     public async Task<IActionResult> GetAverageAmount(
-        [FromQuery] RequestModels.AverageFilter filter
+        [FromQuery] RequestModels.AverageFilter filter,
+        [FromQuery] Models.ErrorFilter errorFilter
     )
     {
         if (!ModelState.IsValid)
             return BadRequest();
 
-        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter);
+        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, errorFilter, filter);
 
         var results = await transactions
             .GroupBy(t => new
@@ -54,13 +55,15 @@ public class AnalyticsController : AbstractController
     [HttpGet("total")]
     public async Task<IActionResult> GetTotalAmount(
         [FromQuery] RequestModels.TotalFilter filter,
-        [FromQuery] Models.Paging<Transaction> paging
+        [FromQuery] Models.Paging<Transaction> paging,
+        [FromQuery] Models.ErrorFilter errorFilter,
+        [FromQuery] Models.OnlineFilter onlineFilter
     )
     {
         if (!ModelState.IsValid)
             return BadRequest();
 
-        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter);
+        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, errorFilter, onlineFilter, filter);
 
         var results = await transactions
             .GroupBy(t => new
@@ -86,31 +89,9 @@ public class AnalyticsController : AbstractController
     // Nested class for request models - keeps related query logic together
     public class RequestModels
     {
-        // Base filter that handles common error filtering
-        public abstract class BaseAnalyticsFilter : Models.IApiQuery<Transaction>
-        {
-            // Whether to include transactions with errors, defaults to false
-            public bool IncludeErrors { get; set; } = false;
-
-            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
-            {
-                if (!IncludeErrors)
-                {
-                    transactions = transactions.Where(t => t.Errors == null || t.Errors == "");
-                }
-
-                return ApplySpecificFilters(transactions);
-            }
-
-            protected abstract IQueryable<Transaction> ApplySpecificFilters(IQueryable<Transaction> transactions);
-        }
-
         // Filter for /analytics/average endpoint
-        public class AverageFilter : BaseAnalyticsFilter
+        public class AverageFilter : Models.IApiQuery<Transaction>
         {
-            // Whether to exclude online merchants, defaults to false
-            public bool ExcludeOnline { get; set; } = false;
-
             // Year should be reasonable
             [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
             public int? Year { get; set; }
@@ -123,9 +104,8 @@ public class AnalyticsController : AbstractController
             [Required(AllowEmptyStrings = false, ErrorMessage = "City cannot be empty")]
             public string? City { get; set; }
 
-            protected override IQueryable<Transaction> ApplySpecificFilters(IQueryable<Transaction> transactions)
+            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
             {
-                if (ExcludeOnline) transactions = transactions.Where(t => t.UseChip != "Online Transaction");
                 if (Year != null) transactions = transactions.Where(t => t.Date.Year == Year);
                 if (Month != null) transactions = transactions.Where(t => t.Date.Month == Month);
                 if (!string.IsNullOrEmpty(City)) transactions = transactions.Where(t => t.Merchant.MerchantCity == City);
@@ -135,9 +115,8 @@ public class AnalyticsController : AbstractController
         }
 
         // Filter for /analytics/total endpoint
-        public class TotalFilter : BaseAnalyticsFilter
+        public class TotalFilter : Models.IApiQuery<Transaction>
         {
-            public bool ExcludeOnline { get; set; } = false;
             // Year should be reasonable
             [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
             public int? Year { get; set; }
@@ -150,9 +129,8 @@ public class AnalyticsController : AbstractController
             [Required(AllowEmptyStrings = false, ErrorMessage = "State cannot be empty")]
             public string? State { get; set; }
 
-            protected override IQueryable<Transaction> ApplySpecificFilters(IQueryable<Transaction> transactions)
+            public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
             {
-                if (ExcludeOnline) transactions = transactions.Where(t => t.UseChip != "Online Transaction");
                 if (Year != null) transactions = transactions.Where(t => t.Date.Year == Year);
                 if (Month != null) transactions = transactions.Where(t => t.Date.Month == Month);
                 if (!string.IsNullOrEmpty(State)) transactions = transactions.Where(t => t.Merchant.MerchantState == State);

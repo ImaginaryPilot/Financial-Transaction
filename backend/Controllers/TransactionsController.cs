@@ -27,7 +27,9 @@ public class TransactionsController : AbstractController
     public ActionResult<IAsyncEnumerable<ApiModels.Transaction>> GetListAsync(
         [FromQuery] Models.Paging<Transaction> paging,
         [FromQuery] RequestModels.Filter filter,
-        [FromQuery] RequestModels.Order order
+        [FromQuery] RequestModels.Order order,
+        [FromQuery] Models.ErrorFilter errorFilter,
+        [FromQuery] Models.OnlineFilter onlineFilter
     )
     {
         if (!ModelState.IsValid)
@@ -39,7 +41,7 @@ public class TransactionsController : AbstractController
             return BadRequest(new { error = "Year and PreviousYears parameters are mutually exclusive. Please provide only one." });
         }
 
-        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter, order, paging);
+        var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, errorFilter, onlineFilter, filter, order, paging);
 
         return Ok(transactions
                     .AsAsyncEnumerable()
@@ -182,12 +184,6 @@ public class TransactionsController : AbstractController
             [Range(0, int.MaxValue, ErrorMessage = "MerchantId must be a positive number")]
             public int? MerchantId { get; set; }
 
-            // Filter by error status: true = only errors, false = only no errors, null = include both
-            public bool? HasErrors { get; set; }
-
-            // Filter by online status: true = only online, false = only non-online, null = include both
-            public bool? IsOnline { get; set; }
-
             public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
             {
                 if (ClientId != null) transactions = transactions.Where(t => t.ClientId == ClientId);
@@ -209,20 +205,6 @@ public class TransactionsController : AbstractController
                 if (!string.IsNullOrEmpty(City)) transactions = transactions.Where(t => t.Merchant.MerchantCity.ToLower() == City.ToLower());
                 if (CardId != null) transactions = transactions.Where(t => t.CardId == CardId);
                 if (MerchantId != null) transactions = transactions.Where(t => t.MerchantId == MerchantId);
-                if (HasErrors != null)
-                {
-                    if (HasErrors.Value)
-                        transactions = transactions.Where(t => t.Errors != null && t.Errors != "");
-                    else
-                        transactions = transactions.Where(t => t.Errors == null || t.Errors == "");
-                }
-                if (IsOnline != null)
-                {
-                    if (IsOnline.Value)
-                        transactions = transactions.Where(t => t.UseChip == "Online Transaction");
-                    else
-                        transactions = transactions.Where(t => t.UseChip != "Online Transaction");
-                }
                 return transactions;
             }
         }
