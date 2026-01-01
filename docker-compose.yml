@@ -34,3 +34,16 @@ services:
     ports: # We expose this backend on the port specified in the .env file
       - ${BACKEND_DOTNET_PORT:?}:8080
     restart: on-failure
+
+  frontend:
+    container_name: frontend
+    build: # Build Vue 3 + TypeScript frontend
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173" # Expose frontend dev server
+    environment:
+      - VITE_API_URL=http://backend:8080
+    depends_on:
+      - backend
+    restart: on-failure
