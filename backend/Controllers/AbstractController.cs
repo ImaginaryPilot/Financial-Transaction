@@ -36,17 +36,21 @@ public abstract class AbstractController : ControllerBase
         // This is a query implementation supporting paging
         public class Paging<T> : IApiQuery<T>
         {
+            /// <summary>Number of items to return (1-100)</summary>
             [BindRequired]
             [Range(1, 100)]
             public int Limit { get; set; }
+            
+            /// <summary>Number of items to skip (0 or higher), default is 0</summary>
+            [Range(0, int.MaxValue)]
             public int Offset { get; set; } = 0;
 
             public IQueryable<T> Apply(IQueryable<T> items) => items.Skip(Offset).Take(Limit);
         }
 
-        public class ErrorFilter : IApiQuery<Transaction>
+         public class ErrorFilter : IApiQuery<Transaction>
         {
-            // Filter by error status: true = only errors, false = only no errors, null = include both
+            /// <summary>Filter by error status: true = only errors, false = only no errors, null = include both</summary>
             public bool? HasErrors { get; set; }
 
             public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
@@ -64,7 +68,7 @@ public abstract class AbstractController : ControllerBase
 
         public class OnlineFilter : IApiQuery<Transaction>
         {
-            // Filter by online status: true = only online, false = only non-online, null = include both
+            /// <summary>Filter by online status: true = only online, false = only non-online, null = include both</summary>
             public bool? IsOnline { get; set; }
 
             public IQueryable<Transaction> Apply(IQueryable<Transaction> transactions)
