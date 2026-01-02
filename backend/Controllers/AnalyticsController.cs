@@ -17,15 +17,24 @@ public class AnalyticsController : AbstractController
         _transactions = transactions;
     }
 
-    // GET /analytics/average
+    /// <summary>
+    /// Retrieves the average transaction amount per city, grouped by month and year.
+    /// </summary>
+    /// <remarks>
+    /// Results are grouped by city, year, and month, and sorted in ascending order.
+    /// For online transactions, set city to "ONLINE".
+    /// Filters for year and month are optional.
+    /// </remarks>
     [HttpGet("average")]
+    [ProducesResponseType(typeof(IEnumerable<ApiModels.AverageAmountResponse>), 200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> GetAverageAmount(
         [FromQuery] RequestModels.AverageFilter filter,
         [FromQuery] Models.ErrorFilter errorFilter
     )
     {
         if (!ModelState.IsValid)
-            return BadRequest();
+            return BadRequest(ModelState);
 
         var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, errorFilter, filter);
 
@@ -36,23 +45,31 @@ public class AnalyticsController : AbstractController
                 Year = t.Date.Year,
                 Month = t.Date.Month
             })
-            .Select(g => new
+            .Select(g => new ApiModels.AverageAmountResponse
             {
-                city = g.Key.City,
-                year = g.Key.Year,
-                month = g.Key.Month,
-                average_amount = Math.Round(g.Average(t => t.Amount), 2)
+                City = g.Key.City,
+                Year = g.Key.Year,
+                Month = g.Key.Month,
+                AverageAmount = Math.Round(g.Average(t => t.Amount), 2)
             })
-            .OrderBy(r => r.year)
-            .ThenBy(r => r.month)
-            .ThenBy(r => r.city)
+            .OrderBy(r => r.Year)
+            .ThenBy(r => r.Month)
+            .ThenBy(r => r.City)
             .ToListAsync();
 
         return Ok(results);
     }
 
-    // GET /analytics/total
+    /// <summary>
+    /// Retrieves the total transaction amount per day for a specific state and calendar month.
+    /// </summary>
+    /// <remarks>
+    /// Results are grouped by state and date, and sorted in ascending order.
+    /// Support filtering by year, month, error status, online status and with state being required. 
+    /// </remarks>
     [HttpGet("total")]
+    [ProducesResponseType(typeof(IEnumerable<ApiModels.TotalAmountResponse>), 200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> GetTotalAmount(
         [FromQuery] RequestModels.TotalFilter filter,
         [FromQuery] Models.Paging<Transaction> paging,
@@ -61,7 +78,7 @@ public class AnalyticsController : AbstractController
     )
     {
         if (!ModelState.IsValid)
-            return BadRequest();
+            return BadRequest(ModelState);
 
         var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, errorFilter, onlineFilter, filter);
 
@@ -71,14 +88,14 @@ public class AnalyticsController : AbstractController
                 State = t.Merchant.MerchantState,
                 Date = t.Date.Date
             })
-            .Select(g => new
+            .Select(g => new ApiModels.TotalAmountResponse
             {
-                state = g.Key.State,
-                date = g.Key.Date,
-                total_amount = Math.Round(g.Sum(t => t.Amount), 2)
+                State = g.Key.State!,
+                Date = g.Key.Date,
+                TotalAmount = Math.Round(g.Sum(t => t.Amount), 2)
             })
-            .OrderBy(r => r.date)
-            .ThenBy(r => r.state)
+            .OrderBy(r => r.Date)
+            .ThenBy(r => r.State)
             .Skip(paging.Offset)
             .Take(paging.Limit)
             .ToListAsync();
@@ -92,15 +109,15 @@ public class AnalyticsController : AbstractController
         // Filter for /analytics/average endpoint
         public class AverageFilter : Models.IApiQuery<Transaction>
         {
-            // Year should be reasonable
+            /// <summary> Filter by specific year (1950-2100) </summary>
             [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
             public int? Year { get; set; }
 
-            // Month must be 1-12
+            /// <summary> Filter by month (1-12) </summary>
             [Range(1, 12, ErrorMessage = "Month must be between 1 and 12")]
             public int? Month { get; set; }
 
-            // City name
+            /// <summary> Filter by merchant city name, for online transactions, use "ONLINE" </summary>
             [Required(AllowEmptyStrings = false, ErrorMessage = "City cannot be empty")]
             public string? City { get; set; }
 
@@ -117,15 +134,15 @@ public class AnalyticsController : AbstractController
         // Filter for /analytics/total endpoint
         public class TotalFilter : Models.IApiQuery<Transaction>
         {
-            // Year should be reasonable
+            /// <summary> Filter by specific year (1950-2100) </summary>
             [Range(1950, 2100, ErrorMessage = "Year must be between 1950 and 2100")]
             public int? Year { get; set; }
 
-            // Month must be 1-12
+            /// <summary> Filter by month (1-12) </summary>
             [Range(1, 12, ErrorMessage = "Month must be between 1 and 12")]
             public int? Month { get; set; }
 
-            // State name
+            /// <summary> Filter by state name </summary>
             [Required(AllowEmptyStrings = false, ErrorMessage = "State cannot be empty")]
             public string? State { get; set; }
 
