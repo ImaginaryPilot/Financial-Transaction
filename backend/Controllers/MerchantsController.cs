@@ -17,7 +17,15 @@ public class MerchantsController : AbstractController
     }
 
 
+    /// <summary>
+    /// Retrieves a list of merchants with optional filtering and pagination.
+    /// </summary>
+    /// <remarks>
+    /// Supports filtering by various merchant attributes and pagination through limit and offset.
+    /// </remarks>
     [HttpGet]
+    [ProducesResponseType(typeof(IAsyncEnumerable<ApiModels.Merchant>), 200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public ActionResult<IAsyncEnumerable<ApiModels.Merchant>> GetListAsync(
         [FromQuery] Models.Paging<Merchant> paging, // we support paging
         [FromQuery] RequestModels.Filter filter // we support filtering
@@ -25,7 +33,7 @@ public class MerchantsController : AbstractController
     {
         // We check that the queries provided are all valid
         if(!ModelState.IsValid)
-            return BadRequest();
+            return BadRequest(ModelState);
 
         // Apply queries in proper order: filter first, then paging
         // This is important because we want to filter BEFORE limiting results
@@ -39,7 +47,15 @@ public class MerchantsController : AbstractController
                 );
     }
 
+    /// <summary>
+    /// Retrieves a single merchant by its ID.
+    /// </summary>
+    /// <remarks>
+    /// Returns the merchant details if found; otherwise, returns a 404 Not Found response.
+    /// </remarks>
     [HttpGet("{id}")]
+    [ProducesResponseType(typeof(ApiModels.Merchant), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<ActionResult<ApiModels.Merchant>> GetMerchantAsync(int id) =>
         await _merchants.FindAsync(id) switch
         {
@@ -52,11 +68,20 @@ public class MerchantsController : AbstractController
     {
         public class Filter : Models.IApiQuery<Merchant>
         {
-         public int? Mcc { get; set; }
-         public int? Zip { get; set; }
-         public int? RawId { get; set; }
-         public string? State { get; set; }
-         public string? City { get; set; }
+            /// <summary>Filter by merchant category code (MCC)</summary>
+            public int? Mcc { get; set; }
+            
+            /// <summary>Filter by ZIP code</summary>
+            public int? Zip { get; set; }
+            
+            /// <summary>Filter by raw merchant ID</summary>
+            public int? RawId { get; set; }
+            
+            /// <summary>Filter by merchant state</summary>
+            public string? State { get; set; }
+            
+            /// <summary>Filter by merchant city</summary>
+            public string? City { get; set; }
             public IQueryable<Merchant> Apply(IQueryable<Merchant> merchants)
             {
                 if (Mcc != null) merchants = merchants.Where(m => m.Mcc == Mcc);
