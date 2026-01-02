@@ -100,8 +100,8 @@ var app = builder.Build();
 // use the provided `.sql` files and import those.
 using var scope = app.Services.CreateScope();
 using var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
-await context.Database.MigrateAsync();
-await DatabaseSeeder.InitializeAsync(context);
+// await context.Database.MigrateAsync();
+// await DatabaseSeeder.InitializeAsync(context);
 
 // Specify which CORS policy to use - registered above
 app.UseCors("default");

@@ -168,7 +168,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-// Main container for transaction section
+/* Main container for transaction section */
 .transaction-container {
   padding: 20px 0;
 }
