@@ -193,18 +193,21 @@ class ApiClient {
       transactionType?: string
     }
   ): Promise<TransactionListResponse> {
-    const params: Record<string, any> = { page, pageSize }
+    const params: Record<string, any> = {
+      Limit: Math.max(1, pageSize),
+      Offset: Math.max(0, (page - 1) * pageSize)
+    }
     
     // Add filter parameters if provided
     if (filters) {
-      if (filters.clientId) params.clientId = filters.clientId
-      if (filters.startDate) params.startDate = filters.startDate
-      if (filters.endDate) params.endDate = filters.endDate
-      if (filters.city) params.city = filters.city
-      if (filters.state) params.state = filters.state
-      if (filters.amountMin) params.amountMin = filters.amountMin
-      if (filters.amountMax) params.amountMax = filters.amountMax
-      if (filters.transactionType) params.transactionType = filters.transactionType
+      if (filters.clientId != null) params.ClientId = filters.clientId         // <-- PascalCase
+      if (filters.startDate) params.StartDate = filters.startDate
+      if (filters.endDate) params.EndDate = filters.endDate
+      if (filters.city) params.City = filters.city
+      if (filters.state) params.State = filters.state
+      if (filters.amountMin != null) params.AmountMin = filters.amountMin
+      if (filters.amountMax != null) params.AmountMax = filters.amountMax
+      if (filters.transactionType) params.UseChip = filters.transactionType  // <-- must match backend
     }
 
     const response = await this.client.get<TransactionListResponse>('/transactions', {

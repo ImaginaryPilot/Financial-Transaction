@@ -9,6 +9,7 @@ Thumbs.db
 # Build Artifacts
 bin/
 obj/
+node_modules/
 
 # Logs
 *.log
