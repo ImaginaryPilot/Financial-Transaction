@@ -67,6 +67,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(config =>
 {
     config.EnableAnnotations(); // we will use attributes for further specification
+    
+    var xmlFile = "backend.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        config.IncludeXmlComments(xmlPath);
+    }
 });
 
 // Register a CORS policy that allows traffic from all sources (do NOT use this
