@@ -79,11 +79,23 @@ namespace RUG.WebEng.Group30.Migrations
 
                     b.Property<string>("UseChip")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Amount");
+
+                    b.HasIndex("CardId");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("Date");
+
                     b.HasIndex("MerchantId");
+
+                    b.HasIndex("UseChip");
+
+                    b.HasIndex("ClientId", "Date");
 
                     b.ToTable("Transactions");
                 });

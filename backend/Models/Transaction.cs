@@ -1,7 +1,16 @@
 namespace RUG.WebEng.Group30.Backend.Models;
 
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
+// Indexes to optimize common queries for analytics and filtering
+[Index(nameof(Date))]
+[Index(nameof(ClientId))]
+[Index(nameof(MerchantId))]
+[Index(nameof(CardId))]
+[Index(nameof(Amount))]
+[Index(nameof(UseChip))]
+[Index(nameof(ClientId), nameof(Date))]
 public class Transaction
 {
     [Key] // Indicates this is the primary key of the table
