@@ -4,6 +4,11 @@ using Swashbuckle.AspNetCore.Annotations;
 
 namespace RUG.WebEng.Group30.Backend.ApiModels;
 
+public class DeleteCountResponse
+{
+    public int DeletedCount { get; set; }
+}
+
 public class Transaction
 {
     [BindNever]
