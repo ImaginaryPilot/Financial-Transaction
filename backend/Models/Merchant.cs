@@ -1,7 +1,11 @@
 namespace RUG.WebEng.Group30.Backend.Models;
 
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
+// Indexes to optimize common queries for analytics endpoints
+[Index(nameof(MerchantCity))]
+[Index(nameof(MerchantState))]
 public class Merchant
 {
     [Key]
