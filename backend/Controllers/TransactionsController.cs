@@ -42,7 +42,7 @@ public class TransactionsController : AbstractController
     )
     {
         if (!ModelState.IsValid)
-            return BadRequest(ModelState); // Safety check (automatic validation usually handles this)
+            return BadRequest(ModelState);
 
         // year and previous years are mutually exclusive
         if (filter.Year.HasValue && filter.PreviousYears.HasValue)
@@ -74,7 +74,7 @@ public class TransactionsController : AbstractController
     public async Task<ActionResult<ApiModels.Transaction>> CreateTransactionAsync([FromBody] ApiModels.Transaction transactionModel)
     {
         if (!ModelState.IsValid)
-            return BadRequest(ModelState); // Safety check (automatic validation usually handles this)
+            return BadRequest(ModelState);
 
         // Merchant info is required
         if (transactionModel.Merchant == null)
@@ -116,7 +116,7 @@ public class TransactionsController : AbstractController
             UseChip = transactionModel.UseChip,
             Errors = transactionModel.Errors,
             MerchantId = merchant.Id,
-            Merchant = merchant  // Set navigation property for response
+            Merchant = merchant
         };
 
         await _transactions.CreateAsync(transaction);
@@ -141,7 +141,7 @@ public class TransactionsController : AbstractController
     public async Task<ActionResult> DeleteTransactionsBulkAsync([FromQuery] RequestModels.TransactionsBulkDeleteFilter filter)
     {
         if (!ModelState.IsValid)
-            return BadRequest(ModelState); // Safety check (automatic validation usually handles this)
+            return BadRequest(ModelState);
 
         var query = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, filter);
 
@@ -179,7 +179,7 @@ public class TransactionsController : AbstractController
     public async Task<ActionResult<ApiModels.Transaction>> UpdateTransactionAsync(int id, [FromBody] ApiModels.TransactionUpdate updateModel)
     {
         if (!ModelState.IsValid)
-            return BadRequest(ModelState); // Safety check (automatic validation usually handles this)
+            return BadRequest(ModelState);
 
         // Find existing transaction
         var existingTransaction = await _transactions.FindAsync(id);

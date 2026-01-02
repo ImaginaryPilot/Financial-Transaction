@@ -27,20 +27,15 @@ public class MerchantsController : AbstractController
     [ProducesResponseType(typeof(IAsyncEnumerable<ApiModels.Merchant>), 200)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public ActionResult<IAsyncEnumerable<ApiModels.Merchant>> GetListAsync(
-        [FromQuery] Models.Paging<Merchant> paging, // we support paging
-        [FromQuery] RequestModels.Filter filter // we support filtering
+        [FromQuery] Models.Paging<Merchant> paging,
+        [FromQuery] RequestModels.Filter filter
     )
     {
-        // We check that the queries provided are all valid
-        if(!ModelState.IsValid)
+        if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        // Apply queries in proper order: filter first, then paging
-        // This is important because we want to filter BEFORE limiting results
         var merchants = Models.IApiQuery<Merchant>.ApplyAll(_merchants.SimpleCollection, filter, paging);
 
-        // AsAsyncEnumerable() allows streaming results from DB to client
-        // instead of loading everything into memory first
         return Ok(merchants
                     .AsAsyncEnumerable()
                     .Select(ApiModels.Merchant.FromDatabase)
@@ -63,23 +58,22 @@ public class MerchantsController : AbstractController
             var merchant => Ok(ApiModels.Merchant.FromDatabase(merchant))
         };
 
-    // Nested class for request models - keeps related query logic together
     public class RequestModels
     {
         public class Filter : Models.IApiQuery<Merchant>
         {
             /// <summary>Filter by merchant category code (MCC)</summary>
             public int? Mcc { get; set; }
-            
+
             /// <summary>Filter by ZIP code</summary>
             public int? Zip { get; set; }
-            
+
             /// <summary>Filter by raw merchant ID</summary>
             public int? RawId { get; set; }
-            
+
             /// <summary>Filter by merchant state</summary>
             public string? State { get; set; }
-            
+
             /// <summary>Filter by merchant city</summary>
             public string? City { get; set; }
             public IQueryable<Merchant> Apply(IQueryable<Merchant> merchants)

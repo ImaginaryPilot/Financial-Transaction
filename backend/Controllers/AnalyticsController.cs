@@ -103,10 +103,8 @@ public class AnalyticsController : AbstractController
         return Ok(results);
     }
 
-    // Nested class for request models - keeps related query logic together
     public class RequestModels
     {
-        // Filter for /analytics/average endpoint
         public class AverageFilter : Models.IApiQuery<Transaction>
         {
             /// <summary> Filter by specific year (1950-2100) </summary>
@@ -131,7 +129,6 @@ public class AnalyticsController : AbstractController
             }
         }
 
-        // Filter for /analytics/total endpoint
         public class TotalFilter : Models.IApiQuery<Transaction>
         {
             /// <summary> Filter by specific year (1950-2100) </summary>
