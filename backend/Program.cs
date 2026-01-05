@@ -40,7 +40,8 @@ var builder = WebApplication.CreateBuilder(args);
 var dbConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 Console.WriteLine($"Using database connection string: {dbConnectionString}");
 builder.Services.AddDbContext<DatabaseContext>(options =>
-    options.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString)));
+    options.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString),
+        mySqlOptions => mySqlOptions.CommandTimeout(300)));
 
 // We say that in developer mode, Entity Framework might give us some hints
 // about database errors
