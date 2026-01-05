@@ -211,7 +211,11 @@ class ApiClient {
     }
 
     const response = await this.client.get<TransactionListResponse>('/transactions', {
-      params
+      params,
+      headers: {
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+      }
     })
     return response.data
   }
