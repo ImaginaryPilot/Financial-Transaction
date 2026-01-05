@@ -125,14 +125,14 @@ export interface FilterOptions {
 }
 
 // Optional loading prop
-const props = withDefaults(
-  defineProps<{
-    loading?: boolean
-  }>(),
-  {
-    loading: false,
-  }
-)
+// const props = withDefaults(
+//   defineProps<{
+//     loading?: boolean
+//   }>(),
+//   {
+//     loading: false,
+//   }
+// )
 
 // Send filter data and reset events to parent
 const emit = defineEmits<{

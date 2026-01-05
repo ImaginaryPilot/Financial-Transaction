@@ -104,7 +104,7 @@ const loadTransactions = async (): Promise<void> => {
       pageSize.value, 
       activeFilters.value || undefined
     )
-    transactions.value = response.data || []
+    transactions.value = Array.isArray(response) ? response : response.data || []
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Failed to load transactions'
   } finally {
