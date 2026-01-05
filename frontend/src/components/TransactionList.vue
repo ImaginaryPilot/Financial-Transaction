@@ -37,7 +37,7 @@
             <td>{{ transaction.id }}</td>
             <td>{{ formatDate(transaction.date) }}</td>
             <td>{{ transaction.client_id }}</td>
-            <td>{{ formatTransactionAmount(transaction.amount) }}</td>
+            <td>{{ transaction.amount }}</td>
             <td>{{ transaction.use_chip }}</td>
             <td>{{ transaction.merchant.merchant_city }}</td>
             <td>
@@ -104,7 +104,7 @@ const loadTransactions = async (): Promise<void> => {
       pageSize.value, 
       activeFilters.value || undefined
     )
-    transactions.value = Array.isArray(response) ? response : response.data || []
+    transactions.value = Array.isArray(response) ? response : (response.data || [])
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Failed to load transactions'
   } finally {
