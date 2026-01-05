@@ -1,0 +1,138 @@
+Transactions:
+  filters:
+    - ClientId
+    - Year
+    - previousYears, mutually exclusive with Year
+    - Month
+    - Day
+    - City
+    - CardId
+    - merchantId
+    - HasErrors (all, only with errors, only without errors)
+    - IsOnline (all, only online, only offline)
+    - order-by:
+        - Date (default?)
+        - Amount
+        - ClientId
+        - CardId
+        - merchantId
+    - order-dir:
+        - Asc
+        - Desc
+
+    - Indicator for active filters,(shows on what filters are applied)
+    - apply/ clear filter buttons
+
+  Transactions:
+    columns:
+      - ID
+      - Date
+      - ClientId
+      - CardId
+      - Amount
+      - Type (Swipe / Online)
+      - City
+      - State
+      - HasErrors (yes/no indicator, green/red color coding)
+      - View button transactions detials:
+          - transaction ID
+          - full date and time (December 31, 2012 at 11:59:00 PM)
+          - ClientId
+          - CardId
+          - Amount
+          - Type (Swipe / Online)
+          - Errors (No errors / list of errors, green/red color coding)
+          - Merchant detials:
+              - merchantId
+              - rawMerchantid
+              - City
+              - State
+              - Zipcode
+              - mcc
+
+          - Edit button: (button on the transaction details view)
+              - Edit transaction details (Not sure yet which fields are editable)
+              - Save / Cancel buttons
+
+          - Delete button: (button on the transaction details view)
+              - Confirmation dialog
+              - Delete transaction
+
+  pagination:
+    Items per page: 10
+      20
+      50
+      100
+    Next page: only if more items available
+    Previous page: only if not on first page
+    Page number: shows current page number
+
+    Search box:
+      - search by transaction ID, using the api/transactions/{transactionId} endpoint, if not found, quick message "Transaction not found", else navigate to transaction details view(page with the same details as View button)
+
+  top right:
+    - Transactions button (selected)
+    - Analytics button (navigates to Analytics page)
+    - Merchants button (navigates to Merchants page)
+
+Merchants:
+  filters:
+    - mcc
+    - zippcode
+    - rawMerchantid
+    - State
+    - City
+
+    - Indicator for active filters,(shows on what filters are applied)
+    - apply/ clear filter buttons
+
+  Merchants:
+    columns:
+      - merchantId
+      - rawMerchantid
+      - City
+      - State
+      - Zipcode
+      - mcc
+      - view transactions button:
+          - shows list of transactions for that merchant (same as Transactions page but filtered by merchantId)
+
+  search box:
+    - search by merchantId, using the api/merchants/{merchantId} endpoint, if not found, quick message "Merchant not found", else navigate to merchant details view(page with the same details as View merchants)
+
+  pagination: exactly same as Transactions page
+  top right:
+    - Transactions button (navigates to Transactions page)
+    - Analytics button (navigates to Analytics page)
+    - Merchants button (selected)
+
+Analytics:
+  City Average Transaction Amount:
+    - (optional visual charts/graphs)
+    - filters:
+      - required city, (online for online transactions)
+      - Year
+      - Month
+      - HasErrors (all, only with errors, only without errors)
+      - calculate/clear buttons
+    
+    - shows average transaction amount for the city based on the filters
+
+  State total Transaction Amount:
+    - (optional visual charts/graphs)
+    - filters:
+      - required state
+      - Year
+      - Month
+      - HasErrors (all, only with errors, only without errors)
+      - calculate/clear buttons
+    
+    - pagination: exactly same as Transactions page  
+    - shows total transaction amount for the state based on the filters
+
+
+
+# thinking about the "to retrieve and delete all available transactions for a specific client (iden-tified by their client id), filtered for a specific month and year."
+# Could be a button on Transactions page:, in delete modus, with new filters: clientid required, year month. 
+# Or could be a new page, with basicly same page as transactions, but then always filtered by clientid, and then with some kind of "delete transactions for this client" button.
+# where can be filtered on year and month, (as clientid is already known on the page) transactions view button, shows the clientid, which is clickable to go to this new clients page.
