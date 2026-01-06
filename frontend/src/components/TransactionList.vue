@@ -36,10 +36,10 @@
           <tr v-for="transaction in transactions" :key="transaction.id" class="transaction-row">
             <td>{{ transaction.id }}</td>
             <td>{{ formatDate(transaction.date) }}</td>
-            <td>{{ transaction.client_id }}</td>
+            <td>{{ transaction.clientId }}</td>
             <td>{{ transaction.amount }}</td>
-            <td>{{ transaction.use_chip }}</td>
-            <td>{{ transaction.merchant.merchant_city }}</td>
+            <td>{{ transaction.useChip }}</td>
+            <td>{{ transaction.merchant.merchantCity }}</td>
             <td>
               <button @click="viewDetails(transaction)" class="btn-small">View</button>
             </td>

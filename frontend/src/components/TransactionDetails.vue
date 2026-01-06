@@ -17,11 +17,11 @@
         </div>
         <div class="detail-row">
           <label>Client ID:</label>
-          <span>{{ transaction.client_id }}</span>
+          <span>{{ transaction.clientId }}</span>
         </div>
         <div class="detail-row">
           <label>Card ID:</label>
-          <span>{{ transaction.card_id }}</span>
+          <span>{{ transaction.cardId }}</span>
         </div>
         <div class="detail-row">
           <label>Amount ({{ selectedCurrency }}):</label>
@@ -29,15 +29,15 @@
         </div>
         <div class="detail-row">
           <label>Type:</label>
-          <span>{{ transaction.use_chip }}</span>
+          <span>{{ transaction.useChip }}</span>
         </div>
         <div class="detail-row">
           <label>Merchant City:</label>
-          <span>{{ transaction.merchant.merchant_city }}</span>
+          <span>{{ transaction.merchant.merchantCity }}</span>
         </div>
         <div class="detail-row">
           <label>State:</label>
-          <span>{{ transaction.merchant.merchant_state || 'Online' }}</span>
+          <span>{{ transaction.merchant.merchantState || 'Online' }}</span>
         </div>
         <div class="detail-row">
           <label>MCC:</label>

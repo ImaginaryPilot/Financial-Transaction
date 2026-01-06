@@ -4,10 +4,10 @@ import axios, { AxiosInstance } from 'axios'
 export interface Transaction {
   id: number
   date: string
-  client_id: number
-  card_id: number
+  clientId: number
+  cardId: number
   amount: number
-  use_chip: 'Swipe Transaction' | 'Online Transaction'
+  useChip: 'Swipe Transaction' | 'Online Transaction'
   merchant: Merchant
   errors?: string
 }
@@ -15,9 +15,9 @@ export interface Transaction {
 // Merchant information model
 export interface Merchant {
   id?: number
-  raw_merchant_id: number
-  merchant_city: string
-  merchant_state?: string
+  rawMerchantId: number
+  merchantCity: string
+  merchantState?: string
   zip?: number
   mcc: number
 }
