@@ -25,7 +25,7 @@
         </div>
         <div class="detail-row">
           <label>Amount ({{ selectedCurrency }}):</label>
-          <span class="amount">{{ formatAmount(transaction.amount) }}</span>
+          <span class="amount">{{ transaction.amount }}</span>
         </div>
         <div class="detail-row">
           <label>Type:</label>

@@ -326,5 +326,4 @@ public class TransactionsController : AbstractController
             }
         }
     }
-
 }
