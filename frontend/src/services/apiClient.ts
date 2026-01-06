@@ -187,6 +187,10 @@ class ApiClient {
       year?: number | null
       month?: number | null
       day?: number | null
+      cardId?: number | null
+      merchantId?: number | null
+      hasErrors?: boolean | null
+      isOnline?: boolean | null
       city?: string
       state?: string
       amountMin?: number | null
@@ -205,6 +209,10 @@ class ApiClient {
       if (filters.year != null) params.Year = filters.year
       if (filters.month != null) params.Month = filters.month
       if (filters.day != null) params.Day = filters.day
+      if (filters.cardId != null) params.CardId = filters.cardId
+      if (filters.merchantId != null) params.MerchantId = filters.merchantId
+      if (filters.hasErrors != null) params.HasErrors = filters.hasErrors
+      if (filters.isOnline != null) params.IsOnline = filters.isOnline
       if (filters.city) params.City = filters.city
       if (filters.state) params.State = filters.state
       if (filters.amountMin != null) params.AmountMin = filters.amountMin

@@ -41,6 +41,34 @@
       </div>
 
       <div class="filter-group">
+        <label for="card-id">Card ID</label>
+        <input id="card-id" v-model.number="filters.cardId" type="number" placeholder="Enter card ID" min="0" />
+      </div>
+
+      <div class="filter-group">
+        <label for="merchant-id">Merchant ID</label>
+        <input id="merchant-id" v-model.number="filters.merchantId" type="number" placeholder="Enter merchant ID" min="0" />
+      </div>
+
+      <div class="filter-group">
+        <label for="has-errors">Errors</label>
+        <select id="has-errors" v-model="filters.hasErrors">
+          <option :value="null">All</option>
+          <option :value="true">With errors</option>
+          <option :value="false">Without errors</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="is-online">Online</label>
+        <select id="is-online" v-model="filters.isOnline">
+          <option :value="null">All</option>
+          <option :value="true">Online</option>
+          <option :value="false">Non-online</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
         <label for="city">City</label>
         <input
           id="city"
@@ -50,50 +78,8 @@
         />
       </div>
 
-      <div class="filter-group">
-        <label for="state">State</label>
-        <input
-          id="state"
-          v-model="filters.state"
-          type="text"
-          placeholder="Enter state code"
-          maxlength="2"
-          @input="filters.state = filters.state.toUpperCase()"
-        />
-      </div>
 
-  <div class="filter-group">
-        <label for="amount-min">Min Amount</label>
-        <input
-          id="amount-min"
-          v-model.number="filters.amountMin"
-          type="number"
-          placeholder="0.00"
-          step="0.01"
-          min="0"
-        />
-      </div>
-
-      <div class="filter-group">
-        <label for="amount-max">Max Amount</label>
-        <input
-          id="amount-max"
-          v-model.number="filters.amountMax"
-          type="number"
-          placeholder="9999.99"
-          step="0.01"
-          min="0"
-        />
-      </div>
-
-      <div class="filter-group">
-        <label for="transaction-type">Transaction Type</label>
-        <select id="transaction-type" v-model="filters.transactionType">
-          <option value="">All Types</option>
-          <option value="Swipe Transaction">Swipe Transaction</option>
-          <option value="Online Transaction">Online Transaction</option>
-        </select>
-      </div>
+      <!-- Removed State, Amount, and Transaction Type filters per requirements -->
 
       <button type="submit" class="btn-apply">Apply Filters</button>
     </form>
@@ -104,6 +90,10 @@
         <span v-if="filters.clientId" class="tag">Client: {{ filters.clientId }} <button @click="clearFilter('clientId')">&times;</button></span>
         <span v-if="filters.year || filters.month || filters.day" class="tag">Date: {{ selectedDateDisplay }} <button @click="clearDate">&times;</button></span>
         <span v-if="filters.city" class="tag">City: {{ filters.city }} <button @click="clearFilter('city')">&times;</button></span>
+        <span v-if="filters.cardId" class="tag">Card: {{ filters.cardId }} <button @click="clearFilter('cardId')">&times;</button></span>
+        <span v-if="filters.merchantId" class="tag">Merchant: {{ filters.merchantId }} <button @click="clearFilter('merchantId')">&times;</button></span>
+        <span v-if="filters.hasErrors !== null" class="tag">Errors: {{ filters.hasErrors ? 'With' : 'Without' }} <button @click="clearFilter('hasErrors')">&times;</button></span>
+        <span v-if="filters.isOnline !== null" class="tag">Online: {{ filters.isOnline ? 'Online' : 'Non-online' }} <button @click="clearFilter('isOnline')">&times;</button></span>
         <span v-if="filters.state" class="tag">State: {{ filters.state }} <button @click="clearFilter('state')">&times;</button></span>
         <span v-if="filters.amountMin" class="tag">Min: ${{ filters.amountMin }} <button @click="clearFilter('amountMin')">&times;</button></span>
         <span v-if="filters.amountMax" class="tag">Max: ${{ filters.amountMax }} <button @click="clearFilter('amountMax')">&times;</button></span>
@@ -122,6 +112,10 @@ export interface FilterOptions {
   year: number | null
   month: number | null
   day: number | null
+  cardId: number | null
+  merchantId: number | null
+  hasErrors: boolean | null
+  isOnline: boolean | null
   city: string
   state: string
   amountMin: number | null
@@ -151,6 +145,10 @@ const filters = ref<FilterOptions>({
   year: null,
   month: null,
   day: null,
+  cardId: null,
+  merchantId: null,
+  hasErrors: null,
+  isOnline: null,
   city: '',
   state: '',
   amountMin: null,
@@ -164,6 +162,10 @@ const activeFilterCount = computed(() => {
   const isYearActive = filters.value.year !== null
   const isMonthActive = filters.value.month !== null
   const isDayActive = filters.value.day !== null
+  const isCardIdActive = filters.value.cardId !== null && filters.value.cardId !== 0
+  const isMerchantIdActive = filters.value.merchantId !== null && filters.value.merchantId !== 0
+  const isErrorsActive = filters.value.hasErrors !== null
+  const isOnlineActive = filters.value.isOnline !== null
   const isCityActive = filters.value.city !== ''
   const isStateActive = filters.value.state !== ''
   const isAmountMinActive = filters.value.amountMin !== null && filters.value.amountMin !== 0
@@ -175,6 +177,10 @@ const activeFilterCount = computed(() => {
     isYearActive,
     isMonthActive,
     isDayActive,
+    isCardIdActive,
+    isMerchantIdActive,
+    isErrorsActive,
+    isOnlineActive,
     isCityActive,
     isStateActive,
     isAmountMinActive,
@@ -206,12 +212,12 @@ const resetFilters = (): void => {
 
 // Remove a single filter and reapply
 const clearFilter = (key: keyof FilterOptions): void => {
-  const isNumberField = key === 'clientId' || key === 'amountMin' || key === 'amountMax' || key === 'year' || key === 'month' || key === 'day'
+  const stringFields: Array<keyof FilterOptions> = ['city', 'state', 'transactionType']
 
-  if (isNumberField) {
-    filters.value[key] = null as any
-  } else {
+  if (stringFields.includes(key)) {
     filters.value[key] = '' as any
+  } else {
+    filters.value[key] = null as any
   }
 
   applyFilters()
