@@ -16,23 +16,28 @@
           min="0"
         />
       </div>
-
       <div class="filter-group">
-        <label for="start-date">Start Date</label>
-        <input
-          id="start-date"
-          v-model="filters.startDate"
-          type="date"
-        />
+        <label for="date-year">Year</label>
+        <select id="date-year" v-model.number="filters.year">
+          <option :value="null">Any</option>
+          <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
+        </select>
       </div>
 
       <div class="filter-group">
-        <label for="end-date">End Date</label>
-        <input
-          id="end-date"
-          v-model="filters.endDate"
-          type="date"
-        />
+        <label for="date-month">Month</label>
+        <select id="date-month" v-model.number="filters.month">
+          <option :value="null">Any</option>
+          <option v-for="(m, i) in months" :key="i" :value="i+1">{{ m }}</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="date-day">Day</label>
+        <select id="date-day" v-model.number="filters.day">
+          <option :value="null">Any</option>
+          <option v-for="d in days" :key="d" :value="d">{{ d }}</option>
+        </select>
       </div>
 
       <div class="filter-group">
@@ -57,7 +62,7 @@
         />
       </div>
 
-\      <div class="filter-group">
+  <div class="filter-group">
         <label for="amount-min">Min Amount</label>
         <input
           id="amount-min"
@@ -97,8 +102,7 @@
       <span class="filter-badge">{{ activeFilterCount }} filter{{ activeFilterCount !== 1 ? 's' : '' }} active</span>
       <div class="filter-tags">
         <span v-if="filters.clientId" class="tag">Client: {{ filters.clientId }} <button @click="clearFilter('clientId')">&times;</button></span>
-        <span v-if="filters.startDate" class="tag">From: {{ filters.startDate }} <button @click="clearFilter('startDate')">&times;</button></span>
-        <span v-if="filters.endDate" class="tag">To: {{ filters.endDate }} <button @click="clearFilter('endDate')">&times;</button></span>
+        <span v-if="filters.year || filters.month || filters.day" class="tag">Date: {{ selectedDateDisplay }} <button @click="clearDate">&times;</button></span>
         <span v-if="filters.city" class="tag">City: {{ filters.city }} <button @click="clearFilter('city')">&times;</button></span>
         <span v-if="filters.state" class="tag">State: {{ filters.state }} <button @click="clearFilter('state')">&times;</button></span>
         <span v-if="filters.amountMin" class="tag">Min: ${{ filters.amountMin }} <button @click="clearFilter('amountMin')">&times;</button></span>
@@ -110,13 +114,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 // Shape of all possible filter fields
 export interface FilterOptions {
   clientId: number | null
-  startDate: string
-  endDate: string
+  year: number | null
+  month: number | null
+  day: number | null
   city: string
   state: string
   amountMin: number | null
@@ -143,8 +148,9 @@ const emit = defineEmits<{
 // Holds current filter values
 const filters = ref<FilterOptions>({
   clientId: null,
-  startDate: '',
-  endDate: '',
+  year: null,
+  month: null,
+  day: null,
   city: '',
   state: '',
   amountMin: null,
@@ -155,8 +161,9 @@ const filters = ref<FilterOptions>({
 // Count how many filters user has set
 const activeFilterCount = computed(() => {
   const isClientIdActive = filters.value.clientId !== null && filters.value.clientId !== 0
-  const isStartDateActive = filters.value.startDate !== ''
-  const isEndDateActive = filters.value.endDate !== ''
+  const isYearActive = filters.value.year !== null
+  const isMonthActive = filters.value.month !== null
+  const isDayActive = filters.value.day !== null
   const isCityActive = filters.value.city !== ''
   const isStateActive = filters.value.state !== ''
   const isAmountMinActive = filters.value.amountMin !== null && filters.value.amountMin !== 0
@@ -165,8 +172,9 @@ const activeFilterCount = computed(() => {
 
   return [
     isClientIdActive,
-    isStartDateActive,
-    isEndDateActive,
+    isYearActive,
+    isMonthActive,
+    isDayActive,
     isCityActive,
     isStateActive,
     isAmountMinActive,
@@ -184,8 +192,9 @@ const applyFilters = (): void => {
 const resetFilters = (): void => {
   filters.value = {
     clientId: null,
-    startDate: '',
-    endDate: '',
+    year: null,
+    month: null,
+    day: null,
     city: '',
     state: '',
     amountMin: null,
@@ -197,16 +206,55 @@ const resetFilters = (): void => {
 
 // Remove a single filter and reapply
 const clearFilter = (key: keyof FilterOptions): void => {
-  const isNumberField = key === 'clientId' || key === 'amountMin' || key === 'amountMax'
+  const isNumberField = key === 'clientId' || key === 'amountMin' || key === 'amountMax' || key === 'year' || key === 'month' || key === 'day'
 
   if (isNumberField) {
-    filters.value[key] = null
+    filters.value[key] = null as any
   } else {
-    filters.value[key] = ''
+    filters.value[key] = '' as any
   }
 
   applyFilters()
 }
+
+const clearDate = (): void => {
+  filters.value.year = null
+  filters.value.month = null
+  filters.value.day = null
+  applyFilters()
+}
+
+// Helper lists for selects
+const years = Array.from({ length: 151 }, (_, i) => 1950 + i) // 1950..2100
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December']
+const days = Array.from({ length: 31 }, (_, i) => i + 1)
+
+// UI constraints: when Month is chosen without Year, default Year to current year.
+watch(() => filters.value.month, (newMonth) => {
+  if (newMonth != null && filters.value.year == null) {
+    filters.value.year = new Date().getFullYear()
+  }
+})
+
+// When Day is chosen, ensure Month and Year are set (default to current month/year if missing)
+watch(() => filters.value.day, (newDay) => {
+  if (newDay != null) {
+    if (filters.value.month == null) filters.value.month = new Date().getMonth() + 1
+    if (filters.value.year == null) filters.value.year = new Date().getFullYear()
+  }
+})
+
+const selectedDateDisplay = computed(() => {
+  const y = filters.value.year
+  const m = filters.value.month
+  const d = filters.value.day
+  if (!y && !m && !d) return 'Any'
+  const parts = [] as string[]
+  if (y) parts.push(String(y))
+  if (m) parts.push(String(m).padStart(2, '0'))
+  if (d) parts.push(String(d).padStart(2, '0'))
+  return parts.join('-')
+})
 </script>
 
 <style scoped>

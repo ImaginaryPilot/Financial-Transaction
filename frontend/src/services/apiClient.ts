@@ -60,9 +60,9 @@ class ApiClient {
   private client: AxiosInstance
 
   // Initialize API client with base URL and headers
-  constructor(baseURL: string = '/api') {
+  constructor() {
     this.client = axios.create({
-      baseURL,
+      baseURL: 'http://localhost:3001',
       headers: {
         'Content-Type': 'application/json'
       }
@@ -184,8 +184,9 @@ class ApiClient {
     pageSize: number = 20,
     filters?: {
       clientId?: number | null
-      startDate?: string
-      endDate?: string
+      year?: number | null
+      month?: number | null
+      day?: number | null
       city?: string
       state?: string
       amountMin?: number | null
@@ -201,8 +202,9 @@ class ApiClient {
     // Add filter parameters if provided
     if (filters) {
       if (filters.clientId != null) params.ClientId = filters.clientId         // <-- PascalCase
-      if (filters.startDate) params.StartDate = filters.startDate
-      if (filters.endDate) params.EndDate = filters.endDate
+      if (filters.year != null) params.Year = filters.year
+      if (filters.month != null) params.Month = filters.month
+      if (filters.day != null) params.Day = filters.day
       if (filters.city) params.City = filters.city
       if (filters.state) params.State = filters.state
       if (filters.amountMin != null) params.AmountMin = filters.amountMin
