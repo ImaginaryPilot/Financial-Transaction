@@ -64,8 +64,7 @@ Additional remarks
 * Copying and Pasting source code to a Generative AI expecting it to fix it for us is not allowed.
 * Copying and Pasting any code the AI produces is not allowed.
 * The use of any Assistative AIs (Copilot, etc) are not allowed.
-* Any prompt that requires the code to be included for explanation of ideas must be consented by the member who produced
-  the source code.
+* Any prompt that requires the code to be included for explanation of ideas must be consented by the member who produced the source code.
 
 ## Success Criteria
 
@@ -91,45 +90,45 @@ These are certain goals this project plan should aim to achieve for a refined pr
 
 #### REQ_2 (Design each API endpoint):
 
-1. [ ] Design an API endpoint to support JSON (application/json) [SC#07]
-2. [ ] Design an API endpoint to support CSV (text/csv) [SC#08]
-3. [ ] Design the default option of the API endpoint to be JSON if not specified. [SC#09]
-4. [ ] The API endpoints must not return HTML representations under any circumstances, including error messages. [SC#10]
+1. [X] Design an API endpoint to support JSON (application/json) [SC#07]
+2. [X] Design an API endpoint to support CSV (text/csv) [SC#08]
+3. [X] Design the default option of the API endpoint to be JSON if not specified. [SC#09]
+4. [X] The API endpoints must not return HTML representations under any circumstances, including error messages. [SC#10]
 
 #### REQ_3 (Documentation of each API endpoint):
 
-1. [ ] The name and short description of its functionality. [SC#11]
-2. [ ] How to access the endpoint [SC#12]
-3. [ ] What representations it accepts and returns [SC#13]
-4. [ ] What errors are returned together with their meaning [SC#14]
+1. [X] The name and short description of its functionality. [SC#11]
+2. [X] How to access the endpoint [SC#12]
+3. [X] What representations it accepts and returns [SC#13]
+4. [X] What errors are returned together with their meaning [SC#14]
 
 REQ_4 (Back end API Implementation):
 
-1. [ ] Implement the API as the back end of the Web App following the designs from REQ_1 and REQ_2. [SC#15]
-2. [ ] Document the Implementation code of the API Back end. [SC#16]
-3. [ ] Update the REST API Documentation and specifications in case of deviation from initial API Design. [SC#17]
-4. [ ] Dockerise the REST API to a container. [SC#18]
+1. [X] Implement the API as the back end of the Web App following the designs from REQ_1 and REQ_2. [SC#15]
+2. [X] Document the Implementation code of the API Back end. [SC#16]
+3. [X] Update the REST API Documentation and specifications in case of deviation from initial API Design. [SC#17]
+4. [X] Dockerise the REST API to a container. [SC#18]
 
 REQ_5 (Front end):
 
-1. [ ] All functionalities designed and implemented for the API must be easily accessible through a User Interface(
+1. [X] All functionalities designed and implemented for the API must be easily accessible through a User Interface(
    UI). [SC#19]
-2. [ ] Include a 3rd Party API to change the currency of the dataset. [SC#20]
-3. [ ] Dockerise the Front End to a separate container from the Back End [SC#21]
+2. [X] Include a 3rd Party API to change the currency of the dataset. [SC#20]
+3. [X] Dockerise the Front End to a separate container from the Back End [SC#21]
 
 REQ_6 (Test and Run):
 
-1. [ ] Implement .env files to configure the ports on which the application will be made available on the Docker host
+1. [X] Implement .env files to configure the ports on which the application will be made available on the Docker host
    where
    necessary. [SC#22]
-2. [ ] Provide a docker-compose.yml file to start your application after running docker compose up in the root of your
+2. [X] Provide a docker-compose.yml file to start your application after running docker compose up in the root of your
    repository. [SC#23]
 3. [ ] Implementing a CI/CD pipeline to automatically build, deploy, and run the Web app [SC#24]
 
 #### REQ_7 (Documentation for App and Short Report):
 
-1. [ ] Report documents technologies used for the application and the basis on which they were selected. [SC#25]
-2. [ ] Report documents how the delivered application fulfilled all previous requirements above. [SC#26]
+1. [X] Report documents technologies used for the application and the basis on which they were selected. [SC#25]
+2. [X] Report documents how the delivered application fulfilled all previous requirements above. [SC#26]
 3. [ ] Report documents the level of maturity to the RESTful API and any potential issues with it. [SC#27]
 4. [ ] Report documents the distribution of work among group members and the role(s) each member performed. [SC#28]
 5. [ ] Documentation artifacts must be navigable and visible by browser preferably but not necessarily as markdown
