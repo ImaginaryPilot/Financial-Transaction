@@ -64,7 +64,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import apiClient, { type Transaction } from '../services/apiClient'
-import currencyConverter from '../services/currencyConverter'
 import FilterPanel, { type FilterOptions } from './FilterPanel.vue'
 import CurrencySelector from './CurrencySelector.vue'
 import TransactionDetails from './TransactionDetails.vue'
@@ -143,12 +142,6 @@ const resetFilters = (): void => {
 // Update selected currency when user changes it
 const onCurrencyChange = (currency: string): void => {
   selectedCurrency.value = currency
-}
-
-// Convert amount to selected currency and format
-const formatTransactionAmount = async (amount: number): Promise<string> => {
-  const convertedAmount = await currencyConverter.convert(amount, 'USD', selectedCurrency.value)
-  return currencyConverter.formatCurrency(convertedAmount, selectedCurrency.value)
 }
 
 // Open details modal for selected transaction
