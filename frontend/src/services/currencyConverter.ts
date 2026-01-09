@@ -17,7 +17,6 @@ interface ExchangeRatesResponse {
 
 // Currency conversion service with caching and fallback rates
 class CurrencyConverter {
-  // private _apiKey: string = import.meta.env.VITE_EXCHANGE_RATE_API_KEY || ''
   private baseUrl: string = 'https://api.exchangerate-api.com/v4/latest'
   private ratesCache: Map<string, ExchangeRate> = new Map()
   private cacheDuration: number = 3600000
