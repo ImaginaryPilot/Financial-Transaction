@@ -2,136 +2,145 @@
   <div class="filter-panel">
     <div class="filter-header">
       <h3>🔍 Search & Filter Transactions</h3>
-      <button @click="resetFilters" class="btn-reset">Reset All Filters</button>
+      <button @click="handleReset" class="btn-reset">Reset All Filters</button>
     </div>
 
-    <form @submit.prevent="applyFilters" class="filter-form">
-      <div class="filter-group">
-        <label for="client-id">Client ID</label>
-        <input
-          id="client-id"
-          v-model.number="filters.clientId"
-          type="number"
-          placeholder="Enter client ID"
-          min="0"
-        />
-      </div>
-      <div class="filter-group">
-        <label for="date-year">Year</label>
-        <select id="date-year" v-model.number="filters.year">
-          <option :value="null">Any</option>
-          <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
-        </select>
-      </div>
+    <form @submit.prevent="handleApply" class="filter-form">
+      <!-- Client ID Filter -->
+      <NumericFilter 
+        label="Client ID"
+        field-name="clientId"
+        :model-value="filters.clientId ?? ''"
+        input-type="number"
+        placeholder="Enter client ID"
+        :min="0"
+        @update:model-value="filters.clientId = $event === '' ? null : Number($event)"
+      />
 
-      <div class="filter-group">
-        <label for="date-month">Month</label>
-        <select id="date-month" v-model.number="filters.month">
-          <option :value="null">Any</option>
-          <option v-for="(m, i) in months" :key="i" :value="i+1">{{ m }}</option>
-        </select>
-      </div>
+      <!-- Date Filters -->
+      <ListFilter 
+        label="Year"
+        field-name="year"
+        :model-value="filters.year"
+        :items="years"
+        @update:model-value="filters.year = $event"
+      />
+      
+      <ListFilter 
+        label="Month"
+        field-name="month"
+        :model-value="filters.month"
+        :items="monthIndices"
+        :formatter="(i) => months[i - 1]"
+        @update:model-value="filters.month = $event"
+      />
+      
+      <ListFilter 
+        label="Day"
+        field-name="day"
+        :model-value="filters.day"
+        :items="days"
+        @update:model-value="filters.day = $event"
+      />
 
-      <div class="filter-group">
-        <label for="date-day">Day</label>
-        <select id="date-day" v-model.number="filters.day">
-          <option :value="null">Any</option>
-          <option v-for="d in days" :key="d" :value="d">{{ d }}</option>
-        </select>
-      </div>
+      <!-- Card ID Filter -->
+      <NumericFilter 
+        label="Card ID"
+        field-name="cardId"
+        :model-value="filters.cardId ?? ''"
+        input-type="number"
+        placeholder="Enter card ID"
+        :min="0"
+        @update:model-value="filters.cardId = $event === '' ? null : Number($event)"
+      />
 
-      <div class="filter-group">
-        <label for="card-id">Card ID</label>
-        <input id="card-id" v-model.number="filters.cardId" type="number" placeholder="Enter card ID" min="0" />
-      </div>
+      <!-- Errors Filter -->
+      <SelectFilter 
+        label="Errors"
+        field-name="hasErrors"
+        :model-value="filters.hasErrors"
+        :options="{ 'true': 'With errors', 'false': 'Without errors' }"
+        null-label="All"
+        @update:model-value="filters.hasErrors = typeof $event === 'string' ? ($event === 'true' ? true : false) : $event"
+      />
 
-      <div class="filter-group">
-        <label for="merchant-id">Merchant ID</label>
-        <input id="merchant-id" v-model.number="filters.merchantId" type="number" placeholder="Enter merchant ID" min="0" />
-      </div>
+      <!-- Online Filter -->
+      <SelectFilter 
+        label="Online"
+        field-name="isOnline"
+        :model-value="filters.isOnline"
+        :options="{ 'true': 'Online', 'false': 'Non-online' }"
+        null-label="All"
+        @update:model-value="filters.isOnline = typeof $event === 'string' ? ($event === 'true' ? true : false) : $event"
+      />
 
-      <div class="filter-group">
-        <label for="has-errors">Errors</label>
-        <select id="has-errors" v-model="filters.hasErrors">
-          <option :value="null">All</option>
-          <option :value="true">With errors</option>
-          <option :value="false">Without errors</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label for="is-online">Online</label>
-        <select id="is-online" v-model="filters.isOnline">
-          <option :value="null">All</option>
-          <option :value="true">Online</option>
-          <option :value="false">Non-online</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label for="city">City</label>
-        <input
-          id="city"
-          v-model="filters.city"
-          type="text"
-          placeholder="Enter city name"
-        />
-      </div>
-
-
-      <!-- Removed State, Amount, and Transaction Type filters per requirements -->
+      <!-- City Filter -->
+      <TextFilter 
+        label="City"
+        field-name="city"
+        :model-value="filters.city"
+        placeholder="Enter city name"
+        @update:model-value="filters.city = $event"
+      />
 
       <button type="submit" class="btn-apply">Apply Filters</button>
     </form>
 
-    <div v-if="activeFilterCount > 0" class="active-filters">
-      <span class="filter-badge">{{ activeFilterCount }} filter{{ activeFilterCount !== 1 ? 's' : '' }} active</span>
-      <div class="filter-tags">
-        <span v-if="filters.clientId" class="tag">Client: {{ filters.clientId }} <button @click="clearFilter('clientId')">&times;</button></span>
-        <span v-if="filters.year || filters.month || filters.day" class="tag">Date: {{ selectedDateDisplay }} <button @click="clearDate">&times;</button></span>
-        <span v-if="filters.city" class="tag">City: {{ filters.city }} <button @click="clearFilter('city')">&times;</button></span>
-        <span v-if="filters.cardId" class="tag">Card: {{ filters.cardId }} <button @click="clearFilter('cardId')">&times;</button></span>
-        <span v-if="filters.merchantId" class="tag">Merchant: {{ filters.merchantId }} <button @click="clearFilter('merchantId')">&times;</button></span>
-        <span v-if="filters.hasErrors !== null" class="tag">Errors: {{ filters.hasErrors ? 'With' : 'Without' }} <button @click="clearFilter('hasErrors')">&times;</button></span>
-        <span v-if="filters.isOnline !== null" class="tag">Online: {{ filters.isOnline ? 'Online' : 'Non-online' }} <button @click="clearFilter('isOnline')">&times;</button></span>
-        <span v-if="filters.state" class="tag">State: {{ filters.state }} <button @click="clearFilter('state')">&times;</button></span>
-        <span v-if="filters.amountMin" class="tag">Min: ${{ filters.amountMin }} <button @click="clearFilter('amountMin')">&times;</button></span>
-        <span v-if="filters.amountMax" class="tag">Max: ${{ filters.amountMax }} <button @click="clearFilter('amountMax')">&times;</button></span>
-        <span v-if="filters.transactionType" class="tag">{{ filters.transactionType }} <button @click="clearFilter('transactionType')">&times;</button></span>
-      </div>
-    </div>
+    <!-- Active Filters Display -->
+    <ActiveFiltersBadge :active-filter-count="activeFilterCount">
+      <FilterTag 
+        v-if="filters.clientId"
+        :label="`Client: ${filters.clientId}`"
+        @clear="clearFilter('clientId')"
+      />
+      <FilterTag 
+        v-if="filters.year || filters.month || filters.day"
+        :label="`Date: ${selectedDateDisplay}`"
+        @clear="clearDate"
+      />
+      <FilterTag 
+        v-if="filters.city"
+        :label="`City: ${filters.city}`"
+        @clear="clearFilter('city')"
+      />
+      <FilterTag 
+        v-if="filters.cardId"
+        :label="`Card: ${filters.cardId}`"
+        @clear="clearFilter('cardId')"
+      />
+      <FilterTag 
+        v-if="filters.hasErrors !== null"
+        :label="`Errors: ${filters.hasErrors ? 'With' : 'Without'}`"
+        @clear="clearFilter('hasErrors')"
+      />
+      <FilterTag 
+        v-if="filters.isOnline !== null"
+        :label="`Online: ${filters.isOnline ? 'Online' : 'Non-online'}`"
+        @clear="clearFilter('isOnline')"
+      />
+    </ActiveFiltersBadge>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { useFilters, type FilterOptions } from '../composables/useFilters'
+import { DateFormatter } from '../utils/dateFormatter'
+import NumericFilter from './filters/NumericFilter.vue'
+import TextFilter from './filters/TextFilter.vue'
+import SelectFilter from './filters/SelectFilter.vue'
+import ListFilter from './filters/ListFilter.vue'
+import ActiveFiltersBadge from './filters/ActiveFiltersBadge.vue'
+import FilterTag from './filters/FilterTag.vue'
 
-// Shape of all possible filter fields
-export interface FilterOptions {
-  clientId: number | null
-  year: number | null
-  month: number | null
-  day: number | null
-  cardId: number | null
-  merchantId: number | null
-  hasErrors: boolean | null
-  isOnline: boolean | null
-  city: string
-  state: string
-  amountMin: number | null
-  amountMax: number | null
-  transactionType: string
-}
-
-// Optional loading prop
-// const props = withDefaults(
-//   defineProps<{
-//     loading?: boolean
-//   }>(),
-//   {
-//     loading: false,
-//   }
-// )
+// Use filter composable
+const {
+  filters,
+  activeFilterCount,
+  resetFilters,
+  clearFilter,
+  clearDate,
+  selectedDateDisplay,
+} = useFilters()
 
 // Send filter data and reset events to parent
 const emit = defineEmits<{
@@ -139,128 +148,22 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-// Holds current filter values
-const filters = ref<FilterOptions>({
-  clientId: null,
-  year: null,
-  month: null,
-  day: null,
-  cardId: null,
-  merchantId: null,
-  hasErrors: null,
-  isOnline: null,
-  city: '',
-  state: '',
-  amountMin: null,
-  amountMax: null,
-  transactionType: '',
-})
-
-// Count how many filters user has set
-const activeFilterCount = computed(() => {
-  const isClientIdActive = filters.value.clientId !== null && filters.value.clientId !== 0
-  const isYearActive = filters.value.year !== null
-  const isMonthActive = filters.value.month !== null
-  const isDayActive = filters.value.day !== null
-  const isCardIdActive = filters.value.cardId !== null && filters.value.cardId !== 0
-  const isMerchantIdActive = filters.value.merchantId !== null && filters.value.merchantId !== 0
-  const isErrorsActive = filters.value.hasErrors !== null
-  const isOnlineActive = filters.value.isOnline !== null
-  const isCityActive = filters.value.city !== ''
-  const isStateActive = filters.value.state !== ''
-  const isAmountMinActive = filters.value.amountMin !== null && filters.value.amountMin !== 0
-  const isAmountMaxActive = filters.value.amountMax !== null && filters.value.amountMax !== 0
-  const isTypeActive = filters.value.transactionType !== ''
-
-  return [
-    isClientIdActive,
-    isYearActive,
-    isMonthActive,
-    isDayActive,
-    isCardIdActive,
-    isMerchantIdActive,
-    isErrorsActive,
-    isOnlineActive,
-    isCityActive,
-    isStateActive,
-    isAmountMinActive,
-    isAmountMaxActive,
-    isTypeActive,
-  ].filter(Boolean).length
-})
+// Helper lists using DateFormatter utility
+const years = DateFormatter.getYearRange()
+const months = DateFormatter.getMonths()
+const monthIndices = Array.from({ length: 12 }, (_, i) => i + 1)
+const days = DateFormatter.getDays()
 
 // Send filters to parent component
-const applyFilters = (): void => {
+const handleApply = (): void => {
   emit('apply', filters.value)
 }
 
 // Clear all filters and notify parent
-const resetFilters = (): void => {
-  filters.value = {
-    clientId: null,
-    year: null,
-    month: null,
-    day: null,
-    city: '',
-    state: '',
-    amountMin: null,
-    amountMax: null,
-    transactionType: '',
-  }
+const handleReset = (): void => {
+  resetFilters()
   emit('reset')
 }
-
-// Remove a single filter and reapply
-const clearFilter = (key: keyof FilterOptions): void => {
-  const stringFields: Array<keyof FilterOptions> = ['city', 'state', 'transactionType']
-
-  if (stringFields.includes(key)) {
-    filters.value[key] = '' as any
-  } else {
-    filters.value[key] = null as any
-  }
-
-  applyFilters()
-}
-
-const clearDate = (): void => {
-  filters.value.year = null
-  filters.value.month = null
-  filters.value.day = null
-  applyFilters()
-}
-
-// Helper lists for selects
-const years = Array.from({ length: 151 }, (_, i) => 1950 + i) // 1950..2100
-const months = ['January','February','March','April','May','June','July','August','September','October','November','December']
-const days = Array.from({ length: 31 }, (_, i) => i + 1)
-
-// UI constraints: when Month is chosen without Year, default Year to current year.
-watch(() => filters.value.month, (newMonth) => {
-  if (newMonth != null && filters.value.year == null) {
-    filters.value.year = new Date().getFullYear()
-  }
-})
-
-// When Day is chosen, ensure Month and Year are set (default to current month/year if missing)
-watch(() => filters.value.day, (newDay) => {
-  if (newDay != null) {
-    if (filters.value.month == null) filters.value.month = new Date().getMonth() + 1
-    if (filters.value.year == null) filters.value.year = new Date().getFullYear()
-  }
-})
-
-const selectedDateDisplay = computed(() => {
-  const y = filters.value.year
-  const m = filters.value.month
-  const d = filters.value.day
-  if (!y && !m && !d) return 'Any'
-  const parts = [] as string[]
-  if (y) parts.push(String(y))
-  if (m) parts.push(String(m).padStart(2, '0'))
-  if (d) parts.push(String(d).padStart(2, '0'))
-  return parts.join('-')
-})
 </script>
 
 <style scoped>
