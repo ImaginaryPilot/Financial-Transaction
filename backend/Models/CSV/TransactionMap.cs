@@ -1,4 +1,4 @@
-namespace RUG.WebEng.Group30.Backend.Models;
+namespace RUG.WebEng.Group30.Backend.Models.CSV;
 
 using System.ComponentModel.DataAnnotations;
 using CsvHelper;
