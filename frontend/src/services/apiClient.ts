@@ -1,3 +1,4 @@
+import { TransactionQuery } from '@/types/TransactionQuery'
 import axios, { AxiosInstance } from 'axios'
 
 // Transaction data model
@@ -193,54 +194,33 @@ class ApiClient {
   }
 
   // List transactions with pagination and optional filters
-  async listTransactions(
-    page: number = 1,
-    pageSize: number = 20,
-    filters?: {
-      clientId?: number | null
-      year?: number | null
-      month?: number | null
-      day?: number | null
-      cardId?: number | null
-      merchantId?: number | null
-      hasErrors?: boolean | null
-      isOnline?: boolean | null
-      city?: string
-      state?: string
-      amountMin?: number | null
-      amountMax?: number | null
-      transactionType?: string
-    }
-  ): Promise<TransactionListResponse> {
+  async listTransactions(query: TransactionQuery): Promise<TransactionListResponse> {
     // Convert page/pageSize to offset/limit format expected by backend
-    const offset = (page - 1) * pageSize
-    const limit = pageSize
     
     // Build query parameters from filters
     const params: Record<string, any> = {
-      offset,
-      limit
+      Offset: query.offset ?? 0,
+      Limit: query.limit ?? 20,
+      ClientId: query.clientId,
+      Year: query.year,
+      PreviousYears: query.previousYears,
+      Month: query.month,
+      Day: query.day,
+      City: query.city,
+      CardId: query.cardId,
+      MerchantId: query.merchantId
     }
-    
-    if (filters) {
-      if (filters.clientId != null) params.clientId = filters.clientId
-      if (filters.year != null) params.year = filters.year
-      if (filters.month != null) params.month = filters.month
-      if (filters.day != null) params.day = filters.day
-      if (filters.cardId != null) params.cardId = filters.cardId
-      if (filters.merchantId != null) params.merchantId = filters.merchantId
-      if (filters.hasErrors != null) params.hasErrors = filters.hasErrors
-      if (filters.isOnline != null) params.isOnline = filters.isOnline
-      if (filters.city) params.city = filters.city
-    }
+
+    if(params.offset === undefined) params.offset = 0
+    if(params.limit === undefined) params.limit = 20
     
     try {
       // Call backend API
       const response = await this.client.get<Transaction[]>('/transactions', { params })
       return {
         data: response.data,
-        page,
-        pageSize,
+        page: Math.floor((params.offset ?? 0) / (params.limit?? 20)) + 1,
+        pageSize: params.limit,
         total: response.data.length
       }
     } catch (error) {
