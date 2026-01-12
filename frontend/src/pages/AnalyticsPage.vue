@@ -7,18 +7,12 @@
         <h2>City Average Transaction Amount</h2>
 
         <form @submit.prevent="fetchCityAverage" class="filter-panel">
-            :filters="cityFilters"
-            :years="years"
-            :months="months"
-            :monthIndices="monthIndices"
-            @apply="fetchCityAverage"
-            @reset="resetCityAverage"
-        >
-            <TextFilter
+            <SelectFilter
                 label="City"
                 field-name="city"
                 :model-value="cityFilters.city"
-                placeholder="Enter city name"
+                :options="cityOptions"
+                null-label="Select city"
                 @update:model-value="cityFilters.city = $event"
             />
 
@@ -94,7 +88,7 @@ import FilterPanel from '@/components/FilterPanel.vue'
 import TextFilter from '@/components/filters/TextFilter.vue'
 import ListFilter from '@/components/filters/ListFilter.vue'
 import SelectFilter from '@/components/filters/SelectFilter.vue'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { DateFormatter } from '@/utils/dateFormatter'
 
 interface CityFilters{
@@ -116,6 +110,12 @@ const cityFilters = reactive<CityFilters>({
 const years = DateFormatter.getYearRange()
 const months = DateFormatter.getMonths()
 const monthIndices = Array.from({ length: 12 }, (_, i) => i + 1)
+const cities = ref<string[]>([])
+const loadingCities = ref(false)
+
+const cityOptions = computed(() =>
+  Object.fromEntries(cities.value.map(c => [c, c]))
+)
 
 
 interface AverageAmountResponse {
@@ -159,5 +159,17 @@ const resetCityAverage = () => {
     cityFilters.month = null
     cityResults.value = []
 }
+
+onMounted(async () => {
+    loadingCities.value = true
+    const res = await fetch(`http://localhost:3001/analytics/cities`)
+    cities.value = await res.json()
+    loadingCities.value = false
+
+    if(cities.value.length && !cityFilters.city){
+        cityFilters.city = cities.value[0]
+        fetchCityAverage()
+    }
+})
 
 </script>
