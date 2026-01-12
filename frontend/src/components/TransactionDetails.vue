@@ -53,6 +53,10 @@
       <!-- Edit Mode -->
       <form v-else @submit.prevent="handleSave" class="modal-body edit-form">
         <div class="form-group">
+          <label for="date">Date:</label>
+          <input v-model="editDataDate" type="date" id="date" required />
+        </div>
+        <div class="form-group">
           <label for="client-id">Client ID:</label>
           <input v-model.number="editData.clientId" type="number" id="client-id" required />
         </div>
@@ -72,24 +76,12 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="merchant-city">Merchant City:</label>
-          <input v-model="editData.merchant.merchantCity" type="text" id="merchant-city" required />
+          <label for="merchant-id">Merchant ID:</label>
+          <input v-model.number="editData.merchant.id" type="number" id="merchant-id" required />
         </div>
         <div class="form-group">
-          <label for="merchant-state">State:</label>
-          <input v-model="editData.merchant.merchantState" type="text" id="merchant-state" />
-        </div>
-        <div class="form-group">
-          <label for="zip">Zip:</label>
-          <input v-model.number="editData.merchant.zip" type="number" id="zip" />
-        </div>
-        <div class="form-group">
-          <label for="mcc">MCC:</label>
-          <input v-model.number="editData.merchant.mcc" type="number" id="mcc" required />
-        </div>
-        <div class="form-group">
-          <label for="raw-merchant-id">Raw Merchant ID:</label>
-          <input v-model.number="editData.merchant.rawMerchantId" type="number" id="raw-merchant-id" required />
+          <label for="errors">Errors:</label>
+          <input v-model="editData.errors" type="text" id="errors" placeholder="Leave empty if no errors" />
         </div>
       </form>
       
@@ -113,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import apiClient from '@/services/apiClient'
 import currencyConverter from '@/services/currencyConverter'
 import { DateFormatter } from '@/utils/dateFormatter'
@@ -158,6 +150,20 @@ const editData = ref<Transaction>({
 const formatDate = (dateString: string): string => {
   return DateFormatter.formatDate(dateString)
 }
+
+// Helper to convert date to YYYY-MM-DD format for date input
+const toDateInputFormat = (dateString: string): string => {
+  const date = new Date(dateString)
+  return date.toISOString().split('T')[0]
+}
+
+// Computed property for date input binding
+const editDataDate = computed({
+  get: () => toDateInputFormat(editData.value.date),
+  set: (newDate: string) => {
+    editData.value.date = new Date(newDate).toISOString()
+  }
+})
 
 // Format amount with currency conversion
 const formatAmount = async (): Promise<void> => {
@@ -221,11 +227,35 @@ const cancelEdit = (): void => {
 const handleSave = async (): Promise<void> => {
   isSaving.value = true
   try {
-    await apiClient.updateTransaction(props.transaction.id, editData.value)
+    // Validate transaction type and merchant combination
+    if (editData.value.useChip === 'Online Transaction' && editData.value.merchant.merchantCity?.toUpperCase() !== 'ONLINE') {
+      alert('Online transactions require a merchant with city "ONLINE". Please select a different merchant or change the transaction type to "Swipe Transaction".')
+      isSaving.value = false
+      return
+    }
+    
+    const updatedTransaction = await apiClient.updateTransaction(props.transaction.id, editData.value)
+    
+    // Update the transaction object in place so the view updates immediately
+    props.transaction.clientId = updatedTransaction.clientId
+    props.transaction.cardId = updatedTransaction.cardId
+    props.transaction.amount = updatedTransaction.amount
+    props.transaction.useChip = updatedTransaction.useChip
+    props.transaction.errors = updatedTransaction.errors
+    props.transaction.merchant = updatedTransaction.merchant
+    
+    // Re-format the amount with currency conversion
+    formatAmount()
+    
     emit('updated')
     isEditMode.value = false
-  } catch (error) {
-    alert('Failed to update transaction')
+  } catch (error: any) {
+    // Try to extract error message from backend response
+    const errorMessage = error.response?.data?.errors?.UseChip?.[0] || 
+                         error.response?.data?.errors?.['Merchant Id']?.[0] ||
+                         'Failed to update transaction. Please check your changes and try again.'
+    alert(errorMessage)
+    console.error('Update error:', error)
   } finally {
     isSaving.value = false
   }
