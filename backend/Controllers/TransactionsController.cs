@@ -200,7 +200,6 @@ public class TransactionsController : AbstractController
         existingTransaction.UseChip = updateModel.UseChip;
         existingTransaction.Errors = updateModel.Errors;
 
-        Console.WriteLine(updateModel.MerchantId);
         var newMerchant = await _merchants.FindAsync(updateModel.MerchantId);
         if(newMerchant == null)
         {
@@ -208,9 +207,10 @@ public class TransactionsController : AbstractController
             return ValidationProblem(ModelState);
         }
 
-        if(updateModel.UseChip == "Online Transaction" && newMerchant.MerchantCity.ToUpper() != "ONLINE")
+        if(updateModel.UseChip == "Online Transaction" && newMerchant.MerchantCity.ToUpper() != "ONLINE" || 
+           updateModel.UseChip == "Swipe Transaction" && newMerchant.MerchantCity.ToUpper() == "ONLINE")
         {
-            ModelState.AddModelError("UseChip", $"Online transactions must have merchant city = 'ONLINE'");
+            ModelState.AddModelError("UseChip", $"UseChip '{updateModel.UseChip}' is incompatible with merchant city '{newMerchant.MerchantCity}'");
             return ValidationProblem(ModelState);
         }
         existingTransaction.MerchantId = newMerchant.Id;
