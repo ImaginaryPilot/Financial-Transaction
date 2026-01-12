@@ -1,69 +1,38 @@
-# Report
+# Web Engineering Transactions API
 
-This file contains a short report on the decision making and reflective analysis on the application that is to be delivered.
+This repository contains a transaction analytics API project for the course Web Engineering taught at RuG.
 
-## Basis of Selection
+The project contains an API specification in OpenAPI 3.x format, a backend implementation in ASP.NET Core with C#, and a frontend in Vue.js with TypeScript. The application is containerized using Docker for easy deployment.
 
-For our project, we as a group concluded on certain technologies to be used for development. We narrowed the tools to:
-* Frontend - Vue.js (TypeScript)
-* Backend - ASP.NET Web API (C#)
+To start working with the codebase, clone the repository and open the directory in [VS Code](https://code.visualstudio.com/download). Make sure to install all the recommended extensions, to get the basic development experience up and running. This should help you get syntax highlighting and other integrations to work.
 
-Initially we chose FastAPI for the backend, however upon further discussion, we changed to ASP.NET Web API using C# as the tutorials in the course were mainly based upon this language and Kailu (s5879183) has some prior experience using C#. 
+For more details on the project design, maturity analysis, and development process, see [REPORT.md](REPORT.md).
 
-For the frontend, we opted towards Vue.js using Typescript as this was a recommended option from the assignment document. In addition, the tutorials were conducted using JavaScript/TypeScript, thus it was easier to learn and implement in the project.
+## Running the application
 
-## Fulfillments
+This application can be run using Docker. You will need to install Docker on your own PC. Instructions can be found all over the internet, [for Windows](https://docs.docker.com/desktop/windows/install/), [for Mac](https://docs.docker.com/desktop/mac/install/), as well as [for Ubuntu](https://docs.docker.com/engine/install/ubuntu/) and [other distros](https://docs.docker.com/engine/install/). On Linux distributions, Docker Compose should be installed [separately](https://docs.docker.com/compose/install/linux/).
 
-Requirements 1-3 are all incorported in the `specification/spec.yml` file, which includes the entire design of the API which can be seen using the Swagger plugin.
+Once you are set up, ensure you are running Docker Engine version >=19.03 by running `docker --version`, and you should make sure Docker Compose is installed by running `docker compose --help`.
 
-Requirement 4 is fulfilled in the `backend` folder, which contains the implemented version of the API using C#. The documentation of the backend is appropriately included in the Swagger plugin when run or with the comments included.
+The next step is to set up a configuration file `.env` by copying the template file `.env.example` and adjusting any settings you might want to adjust, but the defaults should work fine. Specifically, check whether the ports configured are suitable. For example, you might have a MySQL/MariaDB server running yourself on port 3306 already, then you would want to choose a different port.
 
-Requirement 5 is fulfilled in the `frontend` folder, which contains the implemented version of the frontend for the Web app. All functionalities mentioned in the design and implemented in the backend are easily accessible using the UI created.
+**Note!**: You will need a database dump file in `data/sql/` to seed the database with transaction data, **before** running Docker Compose. This file is not included in the repository. Contact the project maintainers for access to the transaction dataset.
 
-Requirement 6 is fulfilled in the root of the project with the `docker-compose.yml` which will run the entire web app with the singular command of `docker compose up` in the root terminal. The `.env`, although not accessible on the repository, has been incorporated to prevent any data leaks from reading the `docker-compose.yml` file itself. 
+Finally, you can get going by running `docker compose up` in the project main directory. It should now automatically build the docker images and start the services: a MariaDB database, the ASP.NET Core backend, and the Vue.js frontend. It will also automatically seed the database based on the SQL export in the `/data/sql` folder. You will see the import process notices scroll by - wait until all data has been imported and the database is up. This might take a minute.
 
-Requirement 7 is fulfilled with this report and the comments added through the source code provided.
+## Accessing the applicationsapplications:
 
-Requirement 8 is fulfilled in the `projectPlan.md` file which contains a section on the use of Generative AI and the policy our group created and abides by.
+- **Frontend**: Visit `http://localhost:5173` view the Vue.js web application
+- **Backend API**: The REST API is available at `http://localhost:xxxx`
+where you specify the ports you set in your `.env` file.
 
-Requirement 9 is fulfilled within this report with the section below called Generative AI Use.
+To simplify testing GET/POST/PUT requests, you can use the Swagger UI at the backend URL(`http://localhost:xxxx/swagger`, only if you run the backend in Development environment), or open the project in [VS Code](https://code.visualstudio.com/download) with the [OpenAPI plugin](https://marketplace.visualstudio.com/items?itemName=42Crunch.vscode-openapi) installed. If you then open the API specification ([specification/spec.yml](specification/spec.yml)) and open the interactive preview (`Ctrl+Shift+P`, search for "OpenAPI preview"), you can send requests directly from VS Code.
 
-## Maturity of RESTful API
+## Project Structure
 
-As maturity could be interpreted in many different ways, we initially would like to define what a mature RESTful API would mean. We used the Richardson REST Maturity Model to discern our very own API.
-
-We believe the maturity level of our API to be Level 2 (HTTP Verbs) as we handle all the URI rules well (Hyphens used, Underscores not used, Lowercase in URI and no file extensions in URI). Additionally, we use the `/` sparingly and only when we wish to indicate a hierarchy.
-
-The API follows the Query Parameters well, with the paging, filtering and sorting all are included as specific parameters in the URI. 
-
-```
-http://localhost:3001/transactions?limit=5&offset=5
-http://localhost:3001/transactions?year2010&limit=100&offset=0&order-dir=asc&order-by=date
-```
-
-The API returns the correct Status Codes in any given situation. For instance if a request was working, it would return 200. 
-
-```
-frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 GET /transactions
-frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 Returned 200 in 11 ms
-frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 GET /assets/index-CxcxjPZP.js
-frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 GET /assets/index-COGZgLLV.css
-frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 Returned 304 in 2 ms
-frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 Returned 304 in 2 ms
-```
-
-However, we believe the API Maturity Level is not 3 as we do not handle Hypermedia Controls and HATEOAS (Hypermedia as Transfer Engine Of Application State), nor do we use effective versioning.
-
-## Distribution of Work
-
-We had some discussion on the workload and how to distribute it effectively. Incorporating the individual experiences have on certain technologies, we distributed the work as:
-* Kailu (s5879183) - Backend
-* Sem (s5585112) - API design, Docker (Deployment), Database Dump
-* Radu (s5863430) - Frontend
-
-This, however, is just a general guideline on how the distribution of work was done. In reality, we all inputted in the different bits of the Web app development. Moreover, we would hold meet ups regularly and discuss in person or over WhatsApp on the changes and future plans of our development processes.
-
-## Generative AI Use
-
-This section contains the uses of AI, with the prompts used, usefulness and overall reflection of AI.
-
+- `backend/` - ASP.NET Core Web API implementation with Entity Framework
+- `frontend/` - Vue.js + TypeScript frontend application
+- `specification/` - OpenAPI specification
+- `data/sql/` - Database seed file (gitignored, available upon request)
+- `docker-compose.yml` - Docker Compose configuration for the full stack
+- `.env.example` - Template for environment configuration
