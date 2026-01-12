@@ -35,12 +35,12 @@
 import { ref, onMounted } from 'vue'
 import { useTransactions } from '../composables/useTransactions'
 import type { Transaction } from '../services/apiClient'
-import FilterPanel from './FilterPanel.vue'
-import CurrencySelector from './CurrencySelector.vue'
-import TransactionDetails from './TransactionDetails.vue'
-import PaginationControls from './transactions/PaginationControls.vue'
-import TransactionTable from './transactions/TransactionTable.vue'
-import TransactionState from './transactions/TransactionState.vue'
+import FilterPanel from '../components/FilterPanel.vue'
+import CurrencySelector from '../components/CurrencySelector.vue'
+import TransactionDetails from '../components/TransactionDetails.vue'
+import PaginationControls from '../components/transactions/PaginationControls.vue'
+import TransactionTable from '../components/transactions/TransactionTable.vue'
+import TransactionState from '../components/transactions/TransactionState.vue'
 
 // Use transactions composable
 const {
