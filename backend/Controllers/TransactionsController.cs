@@ -50,7 +50,7 @@ public class TransactionsController : AbstractController
         if (filter.Year.HasValue && filter.PreviousYears.HasValue)
         {
             ModelState.AddModelError("Year", "Year and PreviousYears parameters are mutually exclusive");
-            return BadRequest(ModelState);
+            return ValidationProblem(ModelState);
         }
 
         var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, errorFilter, onlineFilter, filter, order, paging);
@@ -83,7 +83,7 @@ public class TransactionsController : AbstractController
         if (transactionModel.Merchant == null)
         {
             ModelState.AddModelError("Merchant", "Merchant information is required");
-            return BadRequest(ModelState);
+            return ValidationProblem(ModelState);
         }
 
         // Find or create new merchant
@@ -192,8 +192,6 @@ public class TransactionsController : AbstractController
         if (existingTransaction == null)
             return NotFound();
 
-        Merchant? merchant = null;
-
         // Update transaction fields, merchant cannot be changed
         existingTransaction.Date = updateModel.Date;
         existingTransaction.ClientId = updateModel.ClientId;
@@ -207,13 +205,13 @@ public class TransactionsController : AbstractController
         if(newMerchant == null)
         {
             ModelState.AddModelError("Merchant Id", $"Merchant with ID {updateModel.MerchantId} does not exist");
-            return BadRequest(ModelState);
+            return ValidationProblem(ModelState);
         }
 
         if(updateModel.UseChip == "Online Transaction" && newMerchant.MerchantCity.ToUpper() != "ONLINE")
         {
             ModelState.AddModelError("UseChip", $"Online transactions must have merchant city = 'ONLINE'");
-            return BadRequest(ModelState);
+            return ValidationProblem(ModelState);
         }
         existingTransaction.MerchantId = newMerchant.Id;
         existingTransaction.Merchant = newMerchant;
