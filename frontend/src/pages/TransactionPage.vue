@@ -24,7 +24,9 @@
       v-if="selectedTransaction" 
       :transaction="selectedTransaction" 
       :selected-currency="selectedCurrency" 
-      @close="selectedTransaction = null" 
+      @close="selectedTransaction = null"
+      @deleted="handleTransactionDeleted"
+      @updated="handleTransactionUpdated"
     />
   </div>
 </template>
@@ -33,12 +35,12 @@
 import { ref, onMounted } from 'vue'
 import { useTransactions } from '../composables/useTransactions'
 import type { Transaction } from '../services/apiClient'
-import FilterPanel from './FilterPanel.vue'
-import CurrencySelector from './CurrencySelector.vue'
-import TransactionDetails from './TransactionDetails.vue'
-import PaginationControls from './transactions/PaginationControls.vue'
-import TransactionTable from './transactions/TransactionTable.vue'
-import TransactionState from './transactions/TransactionState.vue'
+import FilterPanel from '../components/FilterPanel.vue'
+import CurrencySelector from '../components/CurrencySelector.vue'
+import TransactionDetails from '../components/TransactionDetails.vue'
+import PaginationControls from '../components/transactions/PaginationControls.vue'
+import TransactionTable from '../components/transactions/TransactionTable.vue'
+import TransactionState from '../components/transactions/TransactionState.vue'
 
 // Use transactions composable
 const {
@@ -63,6 +65,16 @@ const selectedCurrency = ref<string>('USD')
 // Open details modal for selected transaction
 const viewDetails = (transaction: Transaction): void => {
   selectedTransaction.value = transaction
+}
+
+// Handle transaction deletion and refresh list
+const handleTransactionDeleted = (): void => {
+  loadTransactions()
+}
+
+// Handle transaction update and refresh list
+const handleTransactionUpdated = (): void => {
+  loadTransactions()
 }
 
 // Update selected currency when user changes it

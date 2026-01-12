@@ -61,8 +61,11 @@ class ApiClient {
 
   // Initialize API client with base URL and headers
   constructor() {
+    // Use localhost:3001 which is exposed by docker-compose
+    const apiUrl = 'http://localhost:3001'
+    
     this.client = axios.create({
-      baseURL: 'http://localhost:3001',
+      baseURL: apiUrl,
       headers: {
         'Content-Type': 'application/json'
       }
@@ -83,7 +86,18 @@ class ApiClient {
 
   // Update existing transaction by ID
   async updateTransaction(id: number, transaction: Partial<Transaction>): Promise<Transaction> {
-    const response = await this.client.put<Transaction>(`/transactions/${id}`, transaction)
+    // Convert to backend's TransactionUpdate format
+    const updateData = {
+      date: transaction.date,
+      clientId: transaction.clientId,
+      cardId: transaction.cardId,
+      amount: transaction.amount,
+      useChip: transaction.useChip,
+      errors: transaction.errors,
+      merchantId: transaction.merchant?.id || 1 // Use merchant.id if available, default to 1
+    }
+    
+    const response = await this.client.put<Transaction>(`/transactions/${id}`, updateData)
     return response.data
   }
 
@@ -198,36 +212,41 @@ class ApiClient {
       transactionType?: string
     }
   ): Promise<TransactionListResponse> {
+    // Convert page/pageSize to offset/limit format expected by backend
+    const offset = (page - 1) * pageSize
+    const limit = pageSize
+    
+    // Build query parameters from filters
     const params: Record<string, any> = {
-      Limit: Math.max(1, pageSize),
-      Offset: Math.max(0, (page - 1) * pageSize)
+      offset,
+      limit
     }
     
-    // Add filter parameters if provided
     if (filters) {
-      if (filters.clientId != null) params.ClientId = filters.clientId         // <-- PascalCase
-      if (filters.year != null) params.Year = filters.year
-      if (filters.month != null) params.Month = filters.month
-      if (filters.day != null) params.Day = filters.day
-      if (filters.cardId != null) params.CardId = filters.cardId
-      if (filters.merchantId != null) params.MerchantId = filters.merchantId
-      if (filters.hasErrors != null) params.HasErrors = filters.hasErrors
-      if (filters.isOnline != null) params.IsOnline = filters.isOnline
-      if (filters.city) params.City = filters.city
-      if (filters.state) params.State = filters.state
-      if (filters.amountMin != null) params.AmountMin = filters.amountMin
-      if (filters.amountMax != null) params.AmountMax = filters.amountMax
-      if (filters.transactionType) params.UseChip = filters.transactionType  // <-- must match backend
+      if (filters.clientId != null) params.clientId = filters.clientId
+      if (filters.year != null) params.year = filters.year
+      if (filters.month != null) params.month = filters.month
+      if (filters.day != null) params.day = filters.day
+      if (filters.cardId != null) params.cardId = filters.cardId
+      if (filters.merchantId != null) params.merchantId = filters.merchantId
+      if (filters.hasErrors != null) params.hasErrors = filters.hasErrors
+      if (filters.isOnline != null) params.isOnline = filters.isOnline
+      if (filters.city) params.city = filters.city
     }
-
-    const response = await this.client.get<TransactionListResponse>('/transactions', {
-      params,
-      headers: {
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
+    
+    try {
+      // Call backend API
+      const response = await this.client.get<Transaction[]>('/transactions', { params })
+      return {
+        data: response.data,
+        page,
+        pageSize,
+        total: response.data.length
       }
-    })
-    return response.data
+    } catch (error) {
+      console.error('Failed to fetch transactions:', error)
+      throw error
+    }
   }
 }
 

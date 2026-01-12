@@ -101,21 +101,6 @@ export function useFilters() {
     filters.value.day = null
   }
 
-  // When Month is chosen without Year, default Year to current year.
-  watch(() => filters.value.month, (newMonth) => {
-    if (newMonth != null && filters.value.year == null) {
-      filters.value.year = new Date().getFullYear()
-    }
-  })
-
-  // When Day is chosen, ensure Month and Year are set (default to current month/year if missing)
-  watch(() => filters.value.day, (newDay) => {
-    if (newDay != null) {
-      if (filters.value.month == null) filters.value.month = new Date().getMonth() + 1
-      if (filters.value.year == null) filters.value.year = new Date().getFullYear()
-    }
-  })
-
   // Format selected date for display
   const selectedDateDisplay = computed(() => {
     const y = filters.value.year

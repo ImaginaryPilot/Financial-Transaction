@@ -3,15 +3,20 @@
     <header>
       <h1>Financial Transactions</h1>
       <p>Analyze financial transaction data across 3 years</p>
+
+      <nav>
+        <RouterLink to="/">Transactions</RouterLink>
+        <RouterLink to="/analytics">Analytics</RouterLink>
+      </nav>
     </header>
     <main>
-      <TransactionListContainer />
+      <RouterView />
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import TransactionListContainer from './components/TransactionList.vue'
+import { RouterLink, RouterView } from 'vue-router';
 </script>
 
 <style scoped>

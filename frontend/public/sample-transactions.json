@@ -1,0 +1,53 @@
+[
+  {
+    "id": 1,
+    "date": "2010-06-15T10:30:00Z",
+    "clientId": 123,
+    "cardId": 456,
+    "amount": 125.50,
+    "useChip": "Swipe Transaction",
+    "merchant": {
+      "id": 1,
+      "rawMerchantId": 7890,
+      "merchantCity": "New York",
+      "merchantState": "NY",
+      "zip": 10001,
+      "mcc": 5411
+    },
+    "errors": ""
+  },
+  {
+    "id": 2,
+    "date": "2011-03-16T14:20:00Z",
+    "clientId": 124,
+    "cardId": 457,
+    "amount": 89.99,
+    "useChip": "Online Transaction",
+    "merchant": {
+      "id": 2,
+      "rawMerchantId": 7891,
+      "merchantCity": "ONLINE",
+      "merchantState": "",
+      "zip": 0,
+      "mcc": 5411
+    },
+    "errors": ""
+  },
+  {
+    "id": 3,
+    "date": "2012-09-27T09:45:00Z",
+    "clientId": 125,
+    "cardId": 458,
+    "amount": 250.00,
+    "useChip": "Swipe Transaction",
+    "merchant": {
+      "id": 3,
+      "rawMerchantId": 7892,
+      "merchantCity": "Los Angeles",
+      "merchantState": "CA",
+      "zip": 90001,
+      "mcc": 5812
+    },
+    "errors": ""
+  }
+]
