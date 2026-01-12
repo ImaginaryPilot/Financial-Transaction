@@ -21,7 +21,6 @@ dist/
 
 # Environment files
 .env
-.env.*
 
 # Local Settings
 appsettings.Development.json
