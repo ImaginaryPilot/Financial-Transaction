@@ -26,6 +26,7 @@
       :selected-currency="selectedCurrency" 
       @close="selectedTransaction = null"
       @deleted="handleTransactionDeleted"
+      @updated="handleTransactionUpdated"
     />
   </div>
 </template>
@@ -68,6 +69,11 @@ const viewDetails = (transaction: Transaction): void => {
 
 // Handle transaction deletion and refresh list
 const handleTransactionDeleted = (): void => {
+  loadTransactions()
+}
+
+// Handle transaction update and refresh list
+const handleTransactionUpdated = (): void => {
   loadTransactions()
 }
 

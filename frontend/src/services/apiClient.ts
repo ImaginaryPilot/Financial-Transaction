@@ -61,8 +61,11 @@ class ApiClient {
 
   // Initialize API client with base URL and headers
   constructor() {
+    // Use localhost:3001 which is exposed by docker-compose
+    const apiUrl = 'http://localhost:3001'
+    
     this.client = axios.create({
-      baseURL: 'http://localhost:3001',
+      baseURL: apiUrl,
       headers: {
         'Content-Type': 'application/json'
       }
@@ -83,7 +86,18 @@ class ApiClient {
 
   // Update existing transaction by ID
   async updateTransaction(id: number, transaction: Partial<Transaction>): Promise<Transaction> {
-    const response = await this.client.put<Transaction>(`/transactions/${id}`, transaction)
+    // Convert to backend's TransactionUpdate format
+    const updateData = {
+      date: transaction.date,
+      clientId: transaction.clientId,
+      cardId: transaction.cardId,
+      amount: transaction.amount,
+      useChip: transaction.useChip,
+      errors: transaction.errors,
+      merchantId: transaction.merchant?.id || 1 // Use merchant.id if available, default to 1
+    }
+    
+    const response = await this.client.put<Transaction>(`/transactions/${id}`, updateData)
     return response.data
   }
 
@@ -198,55 +212,40 @@ class ApiClient {
       transactionType?: string
     }
   ): Promise<TransactionListResponse> {
-    // MOCK MODE: Load from sample data file
+    // Convert page/pageSize to offset/limit format expected by backend
+    const offset = (page - 1) * pageSize
+    const limit = pageSize
+    
+    // Build query parameters from filters
+    const params: Record<string, any> = {
+      offset,
+      limit
+    }
+    
+    if (filters) {
+      if (filters.clientId != null) params.clientId = filters.clientId
+      if (filters.year != null) params.year = filters.year
+      if (filters.month != null) params.month = filters.month
+      if (filters.day != null) params.day = filters.day
+      if (filters.cardId != null) params.cardId = filters.cardId
+      if (filters.merchantId != null) params.merchantId = filters.merchantId
+      if (filters.hasErrors != null) params.hasErrors = filters.hasErrors
+      if (filters.isOnline != null) params.isOnline = filters.isOnline
+      if (filters.city) params.city = filters.city
+    }
+    
     try {
-      const response = await fetch('/sample-transactions.json')
-      const sampleData: Transaction[] = await response.json()
-      
-      // Apply filters to sample data
-      let filtered = sampleData
-      
-      if (filters) {
-        if (filters.clientId != null) {
-          filtered = filtered.filter(t => t.clientId === filters.clientId)
-        }
-        if (filters.year != null) {
-          filtered = filtered.filter(t => new Date(t.date).getFullYear() === filters.year)
-        }
-        if (filters.month != null) {
-          filtered = filtered.filter(t => new Date(t.date).getMonth() + 1 === filters.month)
-        }
-        if (filters.day != null) {
-          filtered = filtered.filter(t => new Date(t.date).getDate() === filters.day)
-        }
-        if (filters.cardId != null) {
-          filtered = filtered.filter(t => t.cardId === filters.cardId)
-        }
-        if (filters.city) {
-          filtered = filtered.filter(t => t.merchant.merchantCity.toLowerCase().includes(filters.city.toLowerCase()))
-        }
-        if (filters.amountMin != null) {
-          filtered = filtered.filter(t => t.amount >= filters.amountMin!)
-        }
-        if (filters.amountMax != null) {
-          filtered = filtered.filter(t => t.amount <= filters.amountMax!)
-        }
-      }
-      
-      // Apply pagination
-      const start = (page - 1) * pageSize
-      const end = start + pageSize
-      const paginatedData = filtered.slice(start, end)
-      
+      // Call backend API
+      const response = await this.client.get<Transaction[]>('/transactions', { params })
       return {
-        data: paginatedData,
+        data: response.data,
         page,
         pageSize,
-        total: filtered.length
+        total: response.data.length
       }
     } catch (error) {
-      console.error('Failed to load sample data:', error)
-      return { data: [] }
+      console.error('Failed to fetch transactions:', error)
+      throw error
     }
   }
 }
