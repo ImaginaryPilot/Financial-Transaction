@@ -198,36 +198,56 @@ class ApiClient {
       transactionType?: string
     }
   ): Promise<TransactionListResponse> {
-    const params: Record<string, any> = {
-      Limit: Math.max(1, pageSize),
-      Offset: Math.max(0, (page - 1) * pageSize)
-    }
-    
-    // Add filter parameters if provided
-    if (filters) {
-      if (filters.clientId != null) params.ClientId = filters.clientId         // <-- PascalCase
-      if (filters.year != null) params.Year = filters.year
-      if (filters.month != null) params.Month = filters.month
-      if (filters.day != null) params.Day = filters.day
-      if (filters.cardId != null) params.CardId = filters.cardId
-      if (filters.merchantId != null) params.MerchantId = filters.merchantId
-      if (filters.hasErrors != null) params.HasErrors = filters.hasErrors
-      if (filters.isOnline != null) params.IsOnline = filters.isOnline
-      if (filters.city) params.City = filters.city
-      if (filters.state) params.State = filters.state
-      if (filters.amountMin != null) params.AmountMin = filters.amountMin
-      if (filters.amountMax != null) params.AmountMax = filters.amountMax
-      if (filters.transactionType) params.UseChip = filters.transactionType  // <-- must match backend
-    }
-
-    const response = await this.client.get<TransactionListResponse>('/transactions', {
-      params,
-      headers: {
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache',
+    // MOCK MODE: Load from sample data file
+    try {
+      const response = await fetch('/sample-transactions.json')
+      const sampleData: Transaction[] = await response.json()
+      
+      // Apply filters to sample data
+      let filtered = sampleData
+      
+      if (filters) {
+        if (filters.clientId != null) {
+          filtered = filtered.filter(t => t.clientId === filters.clientId)
+        }
+        if (filters.year != null) {
+          filtered = filtered.filter(t => new Date(t.date).getFullYear() === filters.year)
+        }
+        if (filters.month != null) {
+          filtered = filtered.filter(t => new Date(t.date).getMonth() + 1 === filters.month)
+        }
+        if (filters.day != null) {
+          filtered = filtered.filter(t => new Date(t.date).getDate() === filters.day)
+        }
+        if (filters.cardId != null) {
+          filtered = filtered.filter(t => t.cardId === filters.cardId)
+        }
+        if (filters.city) {
+          filtered = filtered.filter(t => t.merchant.merchantCity.toLowerCase().includes(filters.city.toLowerCase()))
+        }
+        if (filters.amountMin != null) {
+          filtered = filtered.filter(t => t.amount >= filters.amountMin!)
+        }
+        if (filters.amountMax != null) {
+          filtered = filtered.filter(t => t.amount <= filters.amountMax!)
+        }
       }
-    })
-    return response.data
+      
+      // Apply pagination
+      const start = (page - 1) * pageSize
+      const end = start + pageSize
+      const paginatedData = filtered.slice(start, end)
+      
+      return {
+        data: paginatedData,
+        page,
+        pageSize,
+        total: filtered.length
+      }
+    } catch (error) {
+      console.error('Failed to load sample data:', error)
+      return { data: [] }
+    }
   }
 }
 
