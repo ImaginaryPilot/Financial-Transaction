@@ -4,9 +4,10 @@
       <h1>Financial Transactions</h1>
       <p>Analyze financial transaction data across 3 years</p>
 
-      <nav>
-        <RouterLink to="/">Transactions</RouterLink>
-        <RouterLink to="/analytics">Analytics</RouterLink>
+      <nav class="navbar">
+        <RouterLink to="/" class="nav-link" :class="{active: $route.path === '/'}">Home</RouterLink>
+        <RouterLink to="/transactions" class="nav-link" :class="{active: $route.path === '/transactions'}">Transactions</RouterLink>
+        <RouterLink to="/analytics" class="nav-link" :class="{active: $route.path === '/analytics'}">Analytics</RouterLink>
       </nav>
     </header>
     <main>
@@ -16,7 +17,8 @@
 </template>
 
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router';
+import { RouterLink, RouterView, useRoute } from 'vue-router';
+const $route = useRoute()
 </script>
 
 <style scoped>
@@ -43,6 +45,33 @@ h1 {
 p {
   margin: 0;
   color: #666;
+}
+
+.navbar {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  padding: 8px 16px;
+  border-radius: 6px;
+  background-color: #e0e0e0;
+  color: #333;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-link:hover {
+  background-color: #4a90e2;
+  color: white;
+}
+
+.nav-link.active {
+  background-color: #4a90e2;
+  color: white;
 }
 
 main {
