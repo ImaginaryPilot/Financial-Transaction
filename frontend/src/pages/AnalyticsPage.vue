@@ -1,36 +1,163 @@
 <template>
   <div>
-    <h2>Analytics</h2>
+    <h1>Analytics</h1>
 
-    <div v-if="loading">Loading...</div>
+    <!-- City Average Section-->
+    <section class="analytics-section">
+        <h2>City Average Transaction Amount</h2>
 
-    <div v-else class="stats">
-      <p><strong>Total transactions:</strong> {{ totalCount }}</p>
-      <p><strong>Total amount:</strong> {{ totalAmount }}</p>
-      <p><strong>Online transactions:</strong> {{ onlineCount }}</p>
-      <p><strong>Swipe transactions:</strong> {{ swipeCount }}</p>
-    </div>
+        <form @submit.prevent="fetchCityAverage" class="filter-panel">
+            :filters="cityFilters"
+            :years="years"
+            :months="months"
+            :monthIndices="monthIndices"
+            @apply="fetchCityAverage"
+            @reset="resetCityAverage"
+        >
+            <TextFilter
+                label="City"
+                field-name="city"
+                :model-value="cityFilters.city"
+                placeholder="Enter city name"
+                @update:model-value="cityFilters.city = $event"
+            />
+
+            <SelectFilter
+                label="Has Errors"
+                field-name="hasErrors"
+                :model-value="cityFilters.hasErrors"
+                :options="{ 'true': 'With errors', 'false': 'Without errors' }"
+                null-label="All"
+                @update:model-value="cityFilters.hasErrors = $event === 'true' ? true : $event === 'false' ? false : null"
+            />
+
+            <SelectFilter
+                label="Online"
+                field-name="isOnline"
+                :model-value="cityFilters.isOnline"
+                :options="{ true: 'Online', false: 'Offline' }"
+                null-label="All"
+                @update:model-value="cityFilters.isOnline = $event === 'true' ? true : $event === 'false' ? false : null"
+            />
+
+            <ListFilter
+                label="Year"
+                field-name="year"
+                :model-value="cityFilters.year"
+                :items="years"
+                @update:model-value="cityFilters.year = $event"
+            />
+
+            <ListFilter
+                label="Month"
+                field-name="month"
+                :model-value="cityFilters.month"
+                :items="monthIndices"
+                :formatter="i => months[i - 1]"
+                @update:model-value="cityFilters.month = $event"
+            />
+
+            <div class="filter-actions">
+                <button type="submit" class="btn-apply">Apply</button>
+                <button type="button" @click="resetCityAverage" class="btn-reset">Reset</button>
+            </div>
+        </form>
+
+        <div v-if="loadingCity">Loading...</div>
+            <table v-else-if="cityResults.length > 0" class="results-table">
+            <thead>
+                <tr>
+                <th>City</th>
+                <th>Year</th>
+                <th>Month</th>
+                <th>Average Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="r in cityResults" :key="r.city + '-' + r.year + '-' + r.month">
+                <td>{{ r.city }}</td>
+                <td>{{ r.year }}</td>
+                <td>{{ months[r.month - 1] }}</td>
+                <td>{{ r.averageAmount.toFixed(2) }}</td>
+                </tr>
+            </tbody>
+            </table>
+
+        <div v-else>No results</div>
+    </section>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import FilterPanel from '@/components/FilterPanel.vue'
+import TextFilter from '@/components/filters/TextFilter.vue'
+import ListFilter from '@/components/filters/ListFilter.vue'
+import SelectFilter from '@/components/filters/SelectFilter.vue'
+import { onMounted, reactive, ref } from 'vue'
+import { DateFormatter } from '@/utils/dateFormatter'
 
-const loading = ref(true)
-const totalCount = ref(0)
-const totalAmount = ref(0)
-const onlineCount = ref(0)
-const swipeCount = ref(0)
+interface CityFilters{
+    city: string
+    hasErrors: boolean | null
+    isOnline: boolean | null
+    year: number | null
+    month: number | null
+}
 
-onMounted(async () => {
-  const res = await fetch('http://localhost:3001/transactions')
-  const data = await res.json()
-
-  totalCount.value = data.length
-  totalAmount.value = data.reduce((s: number, t: any) => s + t.amount, 0)
-  onlineCount.value = data.filter((t: any) => t.useChip === 'Online Transaction').length
-  swipeCount.value = data.filter((t: any) => t.useChip === 'Swipe Transaction').length
-
-  loading.value = false
+const cityFilters = reactive<CityFilters>({
+    city: '',
+    hasErrors: null,
+    isOnline: null,
+    year: null,
+    month: null
 })
+
+const years = DateFormatter.getYearRange()
+const months = DateFormatter.getMonths()
+const monthIndices = Array.from({ length: 12 }, (_, i) => i + 1)
+
+
+interface AverageAmountResponse {
+    city: string
+    year: number
+    month: number
+    averageAmount: number
+}
+
+const cityResults = ref<AverageAmountResponse[]>([])
+const loadingCity = ref(false)
+
+const fetchCityAverage = async () => {
+    if(!cityFilters.city) return alert('city is required')
+    loadingCity.value = true
+
+    try{
+        const query = new URLSearchParams({
+            city: cityFilters.city,
+            year: cityFilters.year?.toString() || '',
+            month: cityFilters.month?.toString() || '',
+            hasErrors: cityFilters.hasErrors !== null ? cityFilters.hasErrors.toString() : '',
+            isOnline: cityFilters.isOnline !== null ? cityFilters.isOnline.toString() : ''
+        })
+        const res = await fetch(`http://localhost:3001/analytics/average?${query.toString()}`)
+        cityResults.value = await res.json()
+    } 
+    catch (err){
+        console.error(err)
+    }
+    finally{
+        loadingCity.value = false
+    }
+}
+
+const resetCityAverage = () => {
+    cityFilters.city = ''
+    cityFilters.hasErrors = null
+    cityFilters.isOnline = null
+    cityFilters.year = null
+    cityFilters.month = null
+    cityResults.value = []
+}
+
 </script>
