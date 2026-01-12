@@ -17,7 +17,7 @@
           <td>{{ transaction.id }}</td>
           <td>{{ formatDate(transaction.date) }}</td>
           <td>{{ transaction.clientId }}</td>
-          <td>{{ transaction.amount }}</td>
+          <td>{{ getFormattedAmount(transaction.amount, transaction.id) }}</td>
           <td>{{ transaction.useChip }}</td>
           <td>{{ transaction.merchant.merchantCity }}</td>
           <td>
@@ -30,10 +30,13 @@
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { DateFormatter } from '../../utils/dateFormatter'
+import { CurrencyFormatter } from '../../utils/currencyFormatter'
 import type { Transaction } from '../../services/apiClient'
+import currencyConverter from '../../services/currencyConverter'
 
-defineProps<{
+const props = defineProps<{
   transactions: Transaction[]
   selectedCurrency: string
 }>()
@@ -42,9 +45,42 @@ defineEmits<{
   view: [transaction: Transaction]
 }>()
 
+const convertedAmounts = ref<Map<number, string>>(new Map())
+
 const formatDate = (dateString: string): string => {
   return DateFormatter.formatDate(dateString)
 }
+
+const formatAmount = async (amount: number, currency: string, transactionId: number): Promise<void> => {
+  const converted = await currencyConverter.convert(amount, 'USD', currency)
+  const formatted = CurrencyFormatter.formatCurrency(converted, currency)
+  convertedAmounts.value.set(transactionId, formatted)
+}
+
+const getFormattedAmount = (amount: number, transactionId: number): string => {
+  const cached = convertedAmounts.value.get(transactionId)
+  if (cached) {
+    return cached
+  }
+  // Fallback while loading
+  return CurrencyFormatter.formatCurrency(amount, 'USD')
+}
+
+// Watch for currency changes and re-convert all amounts
+watch(() => props.selectedCurrency, () => {
+  convertedAmounts.value.clear()
+  props.transactions.forEach(transaction => {
+    formatAmount(transaction.amount, props.selectedCurrency, transaction.id)
+  })
+}, { immediate: true })
+
+// Convert amounts when transactions change
+watch(() => props.transactions, () => {
+  convertedAmounts.value.clear()
+  props.transactions.forEach(transaction => {
+    formatAmount(transaction.amount, props.selectedCurrency, transaction.id)
+  })
+})
 </script>
 
 <style scoped>

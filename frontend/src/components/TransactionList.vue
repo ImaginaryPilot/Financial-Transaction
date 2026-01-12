@@ -24,7 +24,8 @@
       v-if="selectedTransaction" 
       :transaction="selectedTransaction" 
       :selected-currency="selectedCurrency" 
-      @close="selectedTransaction = null" 
+      @close="selectedTransaction = null"
+      @deleted="handleTransactionDeleted"
     />
   </div>
 </template>
@@ -63,6 +64,11 @@ const selectedCurrency = ref<string>('USD')
 // Open details modal for selected transaction
 const viewDetails = (transaction: Transaction): void => {
   selectedTransaction.value = transaction
+}
+
+// Handle transaction deletion and refresh list
+const handleTransactionDeleted = (): void => {
+  loadTransactions()
 }
 
 // Update selected currency when user changes it

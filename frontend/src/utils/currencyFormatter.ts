@@ -26,7 +26,9 @@ export class CurrencyFormatter {
 
   /**
    * Parse currency string to number
-   / Parse currency string to number/ Remove currency symbols and whitespace, then parse as number
+   */
+  static parseCurrency(value: string): number {
+    // Remove currency symbols and whitespace, then parse as number
     const cleaned = value.replace(/[^\d.-]/g, '')
     return parseFloat(cleaned) || 0
   }
