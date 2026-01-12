@@ -20,7 +20,7 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
     get: () => Math.floor((transactionQuery.value.offset ?? 0) / (transactionQuery.value.limit ?? 20)) + 1,
     set: (page: number) => {
       transactionQuery.value.offset = ((page - 1) * (transactionQuery.value.limit ?? 20))
-      loadTransactions()
+      // loadTransactions()
     }
   })
   const pageSize = computed(() => transactionQuery.value.limit ?? 20)
@@ -35,8 +35,8 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
       const response = await apiClient.listTransactions(transactionQuery.value)
       transactions.value = Array.isArray(response) ? response : (response.data || [])
 
-      transactionQuery.value.limit = response.pageSize
-      transactionQuery.value.offset = ((response.page || 1) - 1) * (response.pageSize || 20)
+      // transactionQuery.value.limit = response.pageSize
+      // transactionQuery.value.offset = ((response.page || 1) - 1) * (response.pageSize || 20)
     } catch (err: any) {
     if (err.response?.data?.errors) {
       const firstError = Object.values(err.response.data.errors)[0] as string
@@ -51,12 +51,16 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
 
   // Navigate to previous page
   const previousPage = (): void => {
-    if (currentPage.value > 1) currentPage.value--
+    if (currentPage.value > 1) {
+      currentPage.value--
+      loadTransactions()
+    }
   }
 
   // Navigate to next page
   const nextPage = (): void => {
     currentPage.value++
+    loadTransactions()
   }
 
   // Apply filters and reload transactions
