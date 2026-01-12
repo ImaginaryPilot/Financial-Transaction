@@ -107,17 +107,6 @@ Merchants:
     - Merchants button (selected)
 
 Analytics:
-  City Average Transaction Amount:
-    - (optional visual charts/graphs)
-    - filters:
-      - required city, (online for online transactions)
-      - Year
-      - Month
-      - HasErrors (all, only with errors, only without errors)
-      - calculate/clear buttons
-    
-    - shows average transaction amount for the city based on the filters
-
   State total Transaction Amount:
     - (optional visual charts/graphs)
     - filters:
