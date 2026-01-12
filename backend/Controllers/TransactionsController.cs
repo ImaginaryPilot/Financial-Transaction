@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RUG.WebEng.Group30.Backend.Models;
@@ -186,6 +187,8 @@ public class TransactionsController : AbstractController
         if (existingTransaction == null)
             return NotFound();
 
+        Merchant? merchant = null;
+
         // Update transaction fields, merchant cannot be changed
         existingTransaction.Date = updateModel.Date;
         existingTransaction.ClientId = updateModel.ClientId;
@@ -193,6 +196,22 @@ public class TransactionsController : AbstractController
         existingTransaction.Amount = updateModel.Amount;
         existingTransaction.UseChip = updateModel.UseChip;
         existingTransaction.Errors = updateModel.Errors;
+
+        Console.WriteLine(updateModel.MerchantId);
+        var newMerchant = await _merchants.FindAsync(updateModel.MerchantId);
+        if(newMerchant == null)
+        {
+            ModelState.AddModelError("Merchant Id", $"Merchant with ID {updateModel.MerchantId} does not exist");
+            return BadRequest(ModelState);
+        }
+
+        if(updateModel.UseChip == "Online Transaction" && newMerchant.MerchantCity.ToUpper() != "ONLINE")
+        {
+            ModelState.AddModelError("UseChip", $"Online transactions must have merchant city = 'ONLINE'");
+            return BadRequest(ModelState);
+        }
+        existingTransaction.MerchantId = newMerchant.Id;
+        existingTransaction.Merchant = newMerchant;
 
         await _transactions.UpdateAsync(existingTransaction);
 

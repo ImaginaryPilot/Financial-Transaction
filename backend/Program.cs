@@ -95,14 +95,12 @@ builder.Services.AddCors(options =>
 // Then we build the app and its IoC container, so we can configure
 // the lifecycle, including routing and middleware.
 var app = builder.Build();
-
 // We only enable auto-seeding of the database if we enable the preprocessor step
 // below. Default is disabled since this takes over 45 minutes - it is quicker to
 // use the provided `.sql` files and import those.
 using var scope = app.Services.CreateScope();
 using var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
 await context.Database.MigrateAsync();
-// await DatabaseSeeder.InitializeAsync(context);
 
 // Specify which CORS policy to use - registered above
 app.UseCors("default");

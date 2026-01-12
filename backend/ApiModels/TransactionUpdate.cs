@@ -24,4 +24,7 @@ public class TransactionUpdate
 
    public string? Errors { get; set; }
 
+   [Required]
+   [Range(0, int.MaxValue, ErrorMessage = "MerchantId must be a positive number")]
+   public required int MerchantId { get; set; }
 }
