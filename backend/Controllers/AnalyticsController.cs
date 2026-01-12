@@ -26,6 +26,7 @@ public class AnalyticsController : AbstractController
     /// Filters for year and month are optional.
     /// </remarks>
     [HttpGet("average")]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(IEnumerable<ApiModels.AverageAmountResponse>), 200)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> GetAverageAmount(
@@ -68,6 +69,7 @@ public class AnalyticsController : AbstractController
     /// Support filtering by year, month, error status, online status and with state being required. 
     /// </remarks>
     [HttpGet("total")]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(IEnumerable<ApiModels.TotalAmountResponse>), 200)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> GetTotalAmount(

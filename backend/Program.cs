@@ -5,6 +5,7 @@
 
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using RUG.WebEng.Group30.Backend.Formatters;
 using RUG.WebEng.Group30.Backend.Models;
 using RUG.WebEng.Group30.Backend.Repositories;
 
@@ -54,7 +55,22 @@ builder.Services.AddScoped<TransactionRepository>();
 builder.Services.AddScoped<MerchantRepository>();
 
 // Say we will be using controller classes
-builder.Services.AddControllers().AddJsonOptions(options =>
+builder.Services.AddControllers(options =>
+{
+    options.OutputFormatters.Add(new CSVOutputFormatter());
+    
+    // Return  406 Not Acceptable response if client requests unsupported media type
+    options.ReturnHttpNotAcceptable = true;
+    
+    // Follow the Accept header for content negotiation
+    options.RespectBrowserAcceptHeader = true;
+    
+    // Remove any HTML/XML formatters to ensure we never return HTML
+    var htmlFormatter = options.OutputFormatters.FirstOrDefault(f => f.GetType().Name.Contains("Html"));
+    if (htmlFormatter != null)
+        options.OutputFormatters.Remove(htmlFormatter);
+})
+.AddJsonOptions(options =>
 {
     // Indicate we would like ENUM values to be converted to strings in their
     // JSON representation, as opposed to meaningless integers

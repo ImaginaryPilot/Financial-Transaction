@@ -31,9 +31,10 @@ public class TransactionsController : AbstractController
     /// Year and PreviousYears parameters are mutually exclusive.
     /// </remarks>
     [HttpGet]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(IAsyncEnumerable<ApiModels.Transaction>), 200)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
-    public ActionResult<IAsyncEnumerable<ApiModels.Transaction>> GetListAsync(
+    public async Task<ActionResult<IAsyncEnumerable<ApiModels.Transaction>>> GetListAsync(
         [FromQuery] Models.Paging<Transaction> paging,
         [FromQuery] RequestModels.TransactionsFilter filter,
         [FromQuery] RequestModels.TransactionsOrder order,
@@ -69,6 +70,7 @@ public class TransactionsController : AbstractController
     /// Online transactions (UseChip = "Online Transaction") must have merchant city set to "ONLINE".
     /// </remarks>
     [HttpPost]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(ApiModels.Transaction), 201)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<ActionResult<ApiModels.Transaction>> CreateTransactionAsync([FromBody] ApiModels.Transaction transactionModel)
@@ -136,6 +138,7 @@ public class TransactionsController : AbstractController
     /// Returns the number of deleted transactions.
     /// </remarks>
     [HttpDelete]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(ApiModels.DeleteCountResponse), 200)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<ActionResult> DeleteTransactionsBulkAsync([FromQuery] RequestModels.TransactionsBulkDeleteFilter filter)
@@ -155,6 +158,7 @@ public class TransactionsController : AbstractController
     /// </summary>
     /// <param name="id">The transaction ID</param>
     [HttpGet("{id}", Name = "GetTransactionById")]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(ApiModels.Transaction), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<ActionResult<ApiModels.Transaction>> GetTransactionAsync(int id) =>
@@ -173,6 +177,7 @@ public class TransactionsController : AbstractController
     /// The merchant associated with a transaction cannot be modified after creation.
     /// </remarks>
     [HttpPut("{id}")]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(ApiModels.Transaction), 200)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -204,6 +209,7 @@ public class TransactionsController : AbstractController
     /// </summary>
     /// <param name="id">The transaction ID</param>
     [HttpDelete("{id}")]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(204)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<ActionResult> DeleteTransactionAsync(int id) =>

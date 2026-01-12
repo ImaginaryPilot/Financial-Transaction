@@ -24,9 +24,10 @@ public class MerchantsController : AbstractController
     /// Supports filtering by various merchant attributes and pagination through limit and offset.
     /// </remarks>
     [HttpGet]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(IAsyncEnumerable<ApiModels.Merchant>), 200)]
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
-    public ActionResult<IAsyncEnumerable<ApiModels.Merchant>> GetListAsync(
+    public async Task<ActionResult<IAsyncEnumerable<ApiModels.Merchant>>> GetListAsync(
         [FromQuery] Models.Paging<Merchant> paging,
         [FromQuery] RequestModels.Filter filter
     )
@@ -49,6 +50,7 @@ public class MerchantsController : AbstractController
     /// Returns the merchant details if found; otherwise, returns a 404 Not Found response.
     /// </remarks>
     [HttpGet("{id}")]
+    [Produces("application/json", "text/csv")]
     [ProducesResponseType(typeof(ApiModels.Merchant), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<ActionResult<ApiModels.Merchant>> GetMerchantAsync(int id) =>

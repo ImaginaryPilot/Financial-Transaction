@@ -18,7 +18,7 @@ public class Merchant
     [StringLength(100, MinimumLength = 1, ErrorMessage = "MerchantCity must be between 1 and 100 characters")]
     public required string MerchantCity { get; set; }
 
-    [StringLength(100, MinimumLength =1, ErrorMessage = "MerchantState must be between 1 and 100 characters")]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "MerchantState must be between 1 and 100 characters")]
     public string? MerchantState { get; set; }
 
     [Range(0, 99999, ErrorMessage = "Zip must be between 0 and 99999")]
@@ -39,7 +39,7 @@ public class Merchant
             Mcc = merchant.Mcc
         };
 
-    public Models.Merchant ToDatabase()=>
+    public Models.Merchant ToDatabase() =>
         new Models.Merchant
         {
             RawMerchantId = this.RawMerchantId,
@@ -48,4 +48,13 @@ public class Merchant
             Zip = this.Zip,
             Mcc = this.Mcc
         };
+    public object ToCSV() => new
+    {
+        Id,
+        RawMerchantId,
+        MerchantCity,
+        MerchantState = MerchantState ?? string.Empty,
+        Zip,
+        Mcc
+    };
 }

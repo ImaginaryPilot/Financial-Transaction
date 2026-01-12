@@ -7,6 +7,8 @@ namespace RUG.WebEng.Group30.Backend.ApiModels;
 public class DeleteCountResponse
 {
     public int DeletedCount { get; set; }
+
+    public object ToCSV() => new { DeletedCount };
 }
 
 public class Transaction
@@ -62,4 +64,20 @@ public class Transaction
             Errors = this.Errors,
             Merchant = this.Merchant.ToDatabase()
         };
+    public object ToCSV() => new
+    {
+        Id,
+        Date,
+        ClientId,
+        CardId,
+        Amount,
+        UseChip,
+        Errors,
+        MerchantId = Merchant.Id,
+        RawMerchantId = Merchant.RawMerchantId,
+        MerchantCity = Merchant.MerchantCity,
+        MerchantState = Merchant.MerchantState ?? string.Empty,
+        Zip = Merchant.Zip,
+        Mcc = Merchant.Mcc
+    };
 }
