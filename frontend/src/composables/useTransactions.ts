@@ -37,8 +37,13 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
 
       // transactionQuery.value.limit = response.pageSize
       // transactionQuery.value.offset = ((response.page || 1) - 1) * (response.pageSize || 20)
-    } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Failed to load transactions'
+    } catch (err: any) {
+    if (err.response?.data?.errors) {
+      const firstError = Object.values(err.response.data.errors)[0] as string
+      error.value = firstError || 'Failed to load transactions. Please try again.'
+    } else {
+      error.value = 'Failed to load transactions. Please try again.'
+    }
     } finally {
       loading.value = false
     }

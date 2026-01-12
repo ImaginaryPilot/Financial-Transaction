@@ -50,7 +50,7 @@ public class TransactionsController : AbstractController
         if (filter.Year.HasValue && filter.PreviousYears.HasValue)
         {
             ModelState.AddModelError("Year", "Year and PreviousYears parameters are mutually exclusive");
-            return BadRequest(ModelState);
+            return ValidationProblem(ModelState);
         }
 
         var transactions = Models.IApiQuery<Transaction>.ApplyAll(_transactions.SimpleCollection, errorFilter, onlineFilter, filter, order, paging);
@@ -83,7 +83,7 @@ public class TransactionsController : AbstractController
         if (transactionModel.Merchant == null)
         {
             ModelState.AddModelError("Merchant", "Merchant information is required");
-            return BadRequest(ModelState);
+            return ValidationProblem(ModelState);
         }
 
         // Find or create new merchant
@@ -192,8 +192,6 @@ public class TransactionsController : AbstractController
         if (existingTransaction == null)
             return NotFound();
 
-        Merchant? merchant = null;
-
         // Update transaction fields, merchant cannot be changed
         existingTransaction.Date = updateModel.Date;
         existingTransaction.ClientId = updateModel.ClientId;
@@ -202,18 +200,18 @@ public class TransactionsController : AbstractController
         existingTransaction.UseChip = updateModel.UseChip;
         existingTransaction.Errors = updateModel.Errors;
 
-        Console.WriteLine(updateModel.MerchantId);
         var newMerchant = await _merchants.FindAsync(updateModel.MerchantId);
         if(newMerchant == null)
         {
             ModelState.AddModelError("Merchant Id", $"Merchant with ID {updateModel.MerchantId} does not exist");
-            return BadRequest(ModelState);
+            return ValidationProblem(ModelState);
         }
 
-        if(updateModel.UseChip == "Online Transaction" && newMerchant.MerchantCity.ToUpper() != "ONLINE")
+        if(updateModel.UseChip == "Online Transaction" && newMerchant.MerchantCity.ToUpper() != "ONLINE" || 
+           updateModel.UseChip == "Swipe Transaction" && newMerchant.MerchantCity.ToUpper() == "ONLINE")
         {
-            ModelState.AddModelError("UseChip", $"Online transactions must have merchant city = 'ONLINE'");
-            return BadRequest(ModelState);
+            ModelState.AddModelError("UseChip", $"UseChip '{updateModel.UseChip}' is incompatible with merchant city '{newMerchant.MerchantCity}'");
+            return ValidationProblem(ModelState);
         }
         existingTransaction.MerchantId = newMerchant.Id;
         existingTransaction.Merchant = newMerchant;

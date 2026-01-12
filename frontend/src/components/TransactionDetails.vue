@@ -52,6 +52,10 @@
 
       <!-- Edit Mode -->
       <form v-else @submit.prevent="handleSave" class="modal-body edit-form">
+        <div v-if="errorMessage" class="error-box">
+          <strong>Error:</strong> {{ errorMessage }}
+        </div>
+        
         <div class="form-group">
           <label for="date">Date:</label>
           <input v-model="editDataDate" type="date" id="date" required />
@@ -126,6 +130,7 @@ const convertedAmount = ref<string>('')
 const isDeleting = ref<boolean>(false)
 const isEditMode = ref<boolean>(false)
 const isSaving = ref<boolean>(false)
+const errorMessage = ref<string>('')
 
 // Initialize edit form data with transaction values
 const editData = ref<Transaction>({
@@ -198,6 +203,7 @@ const closeModal = (): void => {
 
 // Enter edit mode and populate form with current data
 const enterEditMode = (): void => {
+  errorMessage.value = ''
   editData.value = {
     id: props.transaction.id,
     date: props.transaction.date,
@@ -220,20 +226,16 @@ const enterEditMode = (): void => {
 
 // Cancel edit and return to view mode
 const cancelEdit = (): void => {
+  errorMessage.value = ''
   isEditMode.value = false
 }
 
 // Save changes and send to backend
 const handleSave = async (): Promise<void> => {
   isSaving.value = true
+  errorMessage.value = ''
   try {
-    // Validate transaction type and merchant combination
-    if (editData.value.useChip === 'Online Transaction' && editData.value.merchant.merchantCity?.toUpperCase() !== 'ONLINE') {
-      alert('Online transactions require a merchant with city "ONLINE". Please select a different merchant or change the transaction type to "Swipe Transaction".')
-      isSaving.value = false
-      return
-    }
-    
+        
     const updatedTransaction = await apiClient.updateTransaction(props.transaction.id, editData.value)
     
     // Update the transaction object in place so the view updates immediately
@@ -250,11 +252,12 @@ const handleSave = async (): Promise<void> => {
     emit('updated')
     isEditMode.value = false
   } catch (error: any) {
-    // Try to extract error message from backend response
-    const errorMessage = error.response?.data?.errors?.UseChip?.[0] || 
-                         error.response?.data?.errors?.['Merchant Id']?.[0] ||
-                         'Failed to update transaction. Please check your changes and try again.'
-    alert(errorMessage)
+    if (error.response?.data?.errors) {
+      const firstError = Object.values(error.response.data.errors)[0] as string
+      errorMessage.value = firstError || 'Failed to update transaction. Please check your changes and try again.'
+    } else {
+      errorMessage.value = 'Failed to update transaction. Please check your changes and try again.'
+    }
     console.error('Update error:', error)
   } finally {
     isSaving.value = false
@@ -399,6 +402,16 @@ const handleDelete = async (): Promise<void> => {
 
 .error-row {
   background-color: #ffe6e6;
+}
+
+.error-box {
+  padding: 12px !important;
+  background-color: #ffe6e6 !important;
+  color: #cc0000 !important;
+  border-radius: 4px !important;
+  margin-bottom: 16px !important;
+  border-left: 4px solid #cc0000 !important;
+  font-size: 14px !important;
 }
 
 .error-text {
