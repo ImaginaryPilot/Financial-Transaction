@@ -11,6 +11,7 @@
       @refresh="loadTransactions"
       @previous="previousPage"
       @next="nextPage"
+      @limitChange="onLimitChange"
     />
 
     <TransactionState :error="error" :transactions="transactions">
@@ -101,6 +102,12 @@ const handleTransactionUpdated = (): void => {
 // Update selected currency when user changes it
 const onCurrencyChange = (currency: string): void => {
   selectedCurrency.value = currency
+}
+
+const onLimitChange = (newLimit: number) => {
+  transactionQuery.value.limit = newLimit   // update the composable state
+  transactionQuery.value.offset = 0        // reset offset to first page
+  loadTransactions()                        // reload transactions
 }
 
 // Load transactions when component mounts

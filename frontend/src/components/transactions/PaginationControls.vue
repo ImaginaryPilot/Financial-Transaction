@@ -4,6 +4,21 @@
       {{ loading ? 'Loading...' : 'Refresh' }}
     </button>
     <div class="pagination">
+      <!-- Limit input -->
+      <div class="limit-container">
+        <label for="limit-input">Limit:</label>
+        <input
+          id="limit-input"
+          type="number"
+          min="1"
+          :value="pageSizeLocal"
+          @input="onInput($event)"
+          @keydown.enter="applyLimit"
+          @blur="applyLimit"
+          class="limit-input"
+        />
+      </div>
+
       <button @click="$emit('previous')" :disabled="currentPage === 1" class="btn-nav">Previous</button>
       <span class="page-info">Page {{ currentPage }}</span>
       <button @click="$emit('next')" class="btn-nav">Next</button>
@@ -12,16 +27,40 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { ref, watch } from 'vue';
+
+const props = defineProps<{
   loading: boolean
   currentPage: number
+  pageSize: number
 }>()
 
-defineEmits<{
-  refresh: []
-  previous: []
-  next: []
+const emit = defineEmits<{
+  (e: 'refresh'): void
+  (e: 'previous'): void
+  (e: 'next'): void
+  (e: 'limitChange', newLimit: number): void
 }>()
+
+const pageSizeLocal = ref<number>(props.pageSize)
+
+watch(() => props.pageSize, (newVal) => {
+  pageSizeLocal.value = newVal
+})
+
+const onInput = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  pageSizeLocal.value = Number(target.value)
+}
+
+const applyLimit = () => {
+  if(pageSizeLocal.value > 0) {
+    emit('limitChange', pageSizeLocal.value)
+  } else {
+    pageSizeLocal.value = props.pageSize
+  }
+}
+
 </script>
 
 <style scoped>
