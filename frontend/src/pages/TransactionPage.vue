@@ -7,6 +7,7 @@
     <PaginationControls 
       :loading="loading"
       :current-page="currentPage"
+      :page-size="pageSize"
       @refresh="loadTransactions"
       @previous="previousPage"
       @next="nextPage"
@@ -32,21 +33,41 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useTransactions } from '../composables/useTransactions'
-import type { Transaction } from '../services/apiClient'
-import FilterPanel from '../components/FilterPanel.vue'
-import CurrencySelector from '../components/CurrencySelector.vue'
-import TransactionDetails from '../components/TransactionDetails.vue'
-import PaginationControls from '../components/transactions/PaginationControls.vue'
-import TransactionTable from '../components/transactions/TransactionTable.vue'
-import TransactionState from '../components/transactions/TransactionState.vue'
+import { watch, ref, onMounted } from 'vue'
+import { useTransactions } from '@/composables/useTransactions'
+import type { Transaction } from '@/services/apiClient'
+import FilterPanel from '@/components/FilterPanel.vue'
+import CurrencySelector from '@/components/CurrencySelector.vue'
+import TransactionDetails from '@/components/TransactionDetails.vue'
+import PaginationControls from '@/components/transactions/PaginationControls.vue'
+import TransactionTable from '@/components/transactions/TransactionTable.vue'
+import TransactionState from '@/components/transactions/TransactionState.vue'
+import { useRoute, useRouter} from 'vue-router'
+import { TransactionQuery } from '@/types/TransactionQuery'
+
+const route = useRoute()
+const router = useRouter()
+
+const initialQuery: Partial<TransactionQuery> = {
+  clientId: route.query.clientId && !isNaN(Number(route.query.clientId)) ? Number(route.query.clientId) : undefined,
+  year: route.query.year && !isNaN(Number(route.query.year)) ? Number(route.query.year) : undefined,
+  previousYears: route.query.previousYears && !isNaN(Number(route.query.previousYears)) ? Number(route.query.previousYears) : undefined,
+  month: route.query.month && !isNaN(Number(route.query.month)) ? Number(route.query.month) : undefined,
+  day: route.query.day && !isNaN(Number(route.query.day)) ? Number(route.query.day) : undefined,
+  cardId: route.query.cardId && !isNaN(Number(route.query.cardId)) ? Number(route.query.cardId) : undefined,
+  merchantId: route.query.merchantId && !isNaN(Number(route.query.merchantId)) ? Number(route.query.merchantId) : undefined,
+  offset: route.query.offset && !isNaN(Number(route.query.offset)) ? Number(route.query.offset) : 0,
+  limit: route.query.limit && !isNaN(Number(route.query.limit)) ? Number(route.query.limit) : 20,
+  city: route.query.city ? String(route.query.city) : undefined
+}
+
 
 // Use transactions composable
 const {
   transactions,
   loading,
   error,
+  transactionQuery,
   currentPage,
   pageSize,
   loadTransactions,
@@ -54,7 +75,7 @@ const {
   nextPage,
   applyFilters,
   resetFilters,
-} = useTransactions()
+} = useTransactions(initialQuery)
 
 // Selected transaction for modal
 const selectedTransaction = ref<Transaction | null>(null)
@@ -83,9 +104,28 @@ const onCurrencyChange = (currency: string): void => {
 }
 
 // Load transactions when component mounts
-onMounted(() => {
+onMounted(async () => {
   loadTransactions()
 })
+
+watch(
+  transactionQuery,
+  (newQuery) => {
+    const query: Record<string, string> = {}
+
+    Object.entries(newQuery).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        if (typeof value === 'number') {
+          query[key] = String(value)
+        } else if (typeof value === 'string' && value.trim() !== '') {
+          query[key] = value
+        }
+      }
+    })
+    router.replace({query})
+  },
+  { deep: true}
+)
 </script>
 
 <style scoped>

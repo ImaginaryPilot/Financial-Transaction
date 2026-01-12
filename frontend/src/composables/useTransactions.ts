@@ -1,15 +1,29 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import apiClient, { type Transaction } from '../services/apiClient'
 import type { FilterOptions } from './useFilters'
+import { TransactionQuery } from '@/types/TransactionQuery'
 
 // Composable for managing transaction state and pagination
-export function useTransactions() {
+export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
 
   const transactions = ref<Transaction[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
-  const currentPage = ref(1)
-  const pageSize = ref(20)
+
+  const transactionQuery = ref<TransactionQuery>({
+    offset: 0,
+    limit: 20,
+    ...initialQuery
+  })
+
+  const currentPage = computed({
+    get: () => Math.floor((transactionQuery.value.offset ?? 0) / (transactionQuery.value.limit ?? 20)) + 1,
+    set: (page: number) => {
+      transactionQuery.value.offset = ((page - 1) * (transactionQuery.value.limit ?? 20))
+      loadTransactions()
+    }
+  })
+  const pageSize = computed(() => transactionQuery.value.limit ?? 20)
   const activeFilters = ref<FilterOptions | null>(null)
 
   // Load transactions from API with current page and filters
@@ -18,12 +32,11 @@ export function useTransactions() {
     error.value = null
     
     try {
-      const response = await apiClient.listTransactions(
-        currentPage.value, 
-        pageSize.value, 
-        activeFilters.value || undefined
-      )
+      const response = await apiClient.listTransactions(transactionQuery.value)
       transactions.value = Array.isArray(response) ? response : (response.data || [])
+
+      transactionQuery.value.limit = response.pageSize
+      transactionQuery.value.offset = ((response.page || 1) - 1) * (response.pageSize || 20)
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Failed to load transactions'
     } finally {
@@ -33,29 +46,30 @@ export function useTransactions() {
 
   // Navigate to previous page
   const previousPage = (): void => {
-    if (currentPage.value > 1) {
-      currentPage.value--
-      loadTransactions()
-    }
+    if (currentPage.value > 1) currentPage.value--
   }
 
   // Navigate to next page
   const nextPage = (): void => {
     currentPage.value++
-    loadTransactions()
   }
 
   // Apply filters and reload transactions
-  const applyFilters = (filters: FilterOptions): void => {
-    activeFilters.value = filters
-    currentPage.value = 1
+  const applyFilters = (filters: FilterOptions) => {
+    Object.assign(transactionQuery.value, filters)
+    transactionQuery.value.offset = 0
     loadTransactions()
   }
 
   // Clear filters and reload transactions
   const resetFilters = (): void => {
-    activeFilters.value = null
-    currentPage.value = 1
+    transactionQuery.value.offset = 0
+    transactionQuery.value.limit = 20
+    transactionQuery.value.clientId = undefined
+    transactionQuery.value.year = undefined
+    transactionQuery.value.month = undefined
+    transactionQuery.value.day = undefined
+    transactionQuery.value.city = undefined
     loadTransactions()
   }
 
@@ -63,6 +77,7 @@ export function useTransactions() {
     transactions,
     loading,
     error,
+    transactionQuery,
     currentPage,
     pageSize,
     activeFilters,
