@@ -40,8 +40,6 @@ services:
     build: # Build Vue 3 + TypeScript frontend
       context: ./frontend
       dockerfile: Dockerfile
-    environment:
-      - VITE_BACKEND_URL=http://localhost:${BACKEND_DOTNET_PORT:-3001}
     ports:
       - ${FRONTEND_PORT:?}:5173
     depends_on:

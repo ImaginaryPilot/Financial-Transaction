@@ -92,6 +92,9 @@ import SelectFilter from '@/components/filters/SelectFilter.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { DateFormatter } from '@/utils/dateFormatter'
 
+const isLocal = window.location.hostname === 'localhost'
+const BACKEND_URL = isLocal ? 'http://localhost:8080' : 'https://webeng.digital-lab.dev/?warpgate-target=Group%2030%20HTTP%20Backend'
+
 interface CityFilters{
     city: string
     hasErrors: boolean | null
@@ -141,7 +144,7 @@ const fetchCityAverage = async () => {
             hasErrors: cityFilters.hasErrors !== null ? cityFilters.hasErrors.toString() : '',
             isOnline: cityFilters.isOnline !== null ? cityFilters.isOnline.toString() : ''
         })
-        const res = await fetch(`http://localhost:8080/analytics/average?${query.toString()}`)
+        const res = await fetch(`${BACKEND_URL}/analytics/average?${query.toString()}`)
         cityResults.value = await res.json()
     } 
     catch (err){
@@ -163,7 +166,7 @@ const resetCityAverage = () => {
 
 onMounted(async () => {
     loadingCities.value = true
-    const res = await fetch(`http://localhost:8080/analytics/cities`)
+    const res = await fetch(`${BACKEND_URL}/analytics/cities`)
     cities.value = await res.json()
     loadingCities.value = false
 

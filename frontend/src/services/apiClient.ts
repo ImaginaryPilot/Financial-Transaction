@@ -62,9 +62,10 @@ class ApiClient {
 
   // Initialize API client with base URL and headers
   constructor() {
-    // Use VITE_BACKEND_URL from environment, fallback to VM backend URL or local dev
-    const apiUrl = import.meta.env.VITE_BACKEND_URL || 
-      (window.location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://webeng.digital-lab.dev/?warpgate-ticket=9b7bd0121dace33469528d404a869ae7433a6b7037bdb3797d9f9595fa8face3')
+    const isLocal = window.location.hostname === 'localhost'
+    const apiUrl = isLocal ? 'http://localhost:8080' : 'https://webeng.digital-lab.dev/?warpgate-target=Group%2030%20HTTP%20Backend'
+    
+    console.log('API Client initialized with URL:', apiUrl)
     
     this.client = axios.create({
       baseURL: apiUrl,
