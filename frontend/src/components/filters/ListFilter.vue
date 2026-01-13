@@ -3,10 +3,10 @@
     <label :for="`filter-${fieldName}`">{{ label }}</label>
     <select
       :id="`filter-${fieldName}`"
-      :value="modelValue"
-      @change="$emit('update:modelValue', Number($event.target.value))"
+      :value="modelValue ?? ''"
+      @change="handleChange"
     >
-      <option :value="null">{{ nullLabel }}</option>
+      <option :value="''">{{ nullLabel }}</option>
       <option v-for="item in items" :key="item" :value="item">
         {{ formatItem(item) }}
       </option>
@@ -34,7 +34,17 @@ const formatItem = (item: T): string => {
   return props.formatter ? props.formatter(item) : String(item)
 }
 
-defineEmits<{
+const handleChange = (event: Event): void => {
+  const target = event.target as HTMLSelectElement
+  const value = target.value
+  if (value === '') {
+    emit('update:modelValue', null)
+  } else {
+    emit('update:modelValue', Number(value) as T)
+  }
+}
+
+const emit = defineEmits<{
   'update:modelValue': [value: T | null]
 }>()
 </script>

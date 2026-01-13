@@ -229,6 +229,14 @@ class ApiClient {
       MerchantId: query.merchantId
     }
 
+    // Add ordering parameters if specified
+    if (query.orderBy) {
+      params['order-by'] = query.orderBy
+    }
+    if (query.orderDir) {
+      params['order-dir'] = query.orderDir
+    }
+
     if(params.offset === undefined) params.offset = 0
     if(params.limit === undefined) params.limit = 20
     
