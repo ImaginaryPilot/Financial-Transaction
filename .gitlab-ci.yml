@@ -11,7 +11,7 @@ generate_openapi:
     - cd backend
     - dotnet restore
     - dotnet build -c Release
-    - swagger tofile --output specification/spec.json ./backend/bin/Release/net9.0/backend.dll v1
+    - swagger tofile --output ../specification/spec.json ./bin/Release/net9.0/backend.dll v1
   artifacts:
     paths:
       - specification/spec.json
