@@ -15,6 +15,7 @@
       :current-page="currentPage"
       :page-size="pageSize"
       :showLimit="true"
+      :has-more="hasMore"
       @refresh="loadTransactions"
       @previous="previousPage"
       @next="nextPage"
@@ -69,6 +70,7 @@ import { TransactionQuery } from '@/types/TransactionQuery'
 
 const route = useRoute()
 const router = useRouter()
+const hasMore = ref(true)
 
 const initialQuery: Partial<TransactionQuery> = {
   clientId: route.query.clientId && !isNaN(Number(route.query.clientId)) ? Number(route.query.clientId) : undefined,
@@ -116,24 +118,31 @@ const viewDetails = (transaction: Transaction): void => {
   selectedTransaction.value = transaction
 }
 
+const loadTransactionsWithHasMore = async () => {
+  await loadTransactions()
+  
+  hasMore.value = transactions.value.length === transactionQuery.value.limit
+}
+
+
 // Handle transaction deletion and refresh list
 const handleTransactionDeleted = (): void => {
-  loadTransactions()
+  loadTransactionsWithHasMore()
 }
 
 // Handle transaction update and refresh list
 const handleTransactionUpdated = (): void => {
-  loadTransactions()
+  loadTransactionsWithHasMore()
 }
 
 // Handle transaction creation and refresh list
 const handleTransactionCreated = (): void => {
-  loadTransactions()
+  loadTransactionsWithHasMore()
 }
 
 // Handle bulk deletion and refresh list
 const handleBulkDeleted = (): void => {
-  loadTransactions()
+  loadTransactionsWithHasMore()
 }
 
 // Update selected currency when user changes it
@@ -144,13 +153,13 @@ const onCurrencyChange = (currency: string): void => {
 const onLimitChange = (newLimit: number) => {
   transactionQuery.value.limit = newLimit   // update the composable state
   transactionQuery.value.offset = 0        // reset offset to first page
-  loadTransactions()                        // reload transactions
+  loadTransactionsWithHasMore()                        // reload transactions
 }
 
 // Load transactions when component mounts
 onMounted(async () => {
   console.log(transactions.value)
-  loadTransactions()
+  loadTransactionsWithHasMore()
 })
 
 // Watch for route query changes and reload transactions
