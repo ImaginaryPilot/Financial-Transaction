@@ -63,7 +63,10 @@ const searchTransaction = async (): Promise<void> => {
       return
     }
 
-    router.push(`/transactions/${transactionId.value}`)
+    router.push({
+      path: `/transactions/${transactionId.value}`,
+      query: { 'warpgate-ticket': ticket }
+    })
   } catch (err: any) {
     if (err.response?.status === 404) {
       error.value = `Transaction with ID ${transactionId.value} not found`
