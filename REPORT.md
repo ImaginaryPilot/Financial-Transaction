@@ -345,4 +345,36 @@ I noticed that after using ChatGPT for a while trying to understand what the err
 In conclusion, I think AI is a powerful tool that can help one improve their skills, but there were also times where the information given to me by ChatGPT or Perplexity that was wrong and got me into a spiral for searching errors that weren't there or losing my time with videos that were supposed to help me with learning VUE or Typescript that didn't have the language that i asked for, and instead a lot of basic information that i skimmed through in hopes of some helping me with the project. If used properly, AI can be a strong "study buddy", but it can also put sticks into your wheels and prevent you to improve.
 
 
+# Sem Visser
+Prompts(chatGPT);
+terminal commands, many short questions like;
+- git cherry-pick b841678..68cdac4 which commits will this actually pick?
+- git, how to force pull, ignoring any conflicts, just get all the new stuff.
+- docker, got container running with mariadb, is there easy command to count rows/tables etc. like a little overview. 
+- ef migrations, how exactly does this work. I just updated models, how do I make sure things are going correct in the right order, and I dont screw up the whole db again.
+- should I just delete everything and start over?
+- regex for string either "Swipe Transaction" or "Online Transaction"
 
+databaseSeeder/databaseDump.sql (long conversation discussing, irritating, because ai was not as usefull as hoped) conversation was like:
+- questions about if there are libraries, to make sure it will read the csv data file without errors etc
+- questions about speeding things up, alternatives. I know about the possibility of a databasedump.sql. but that would require first manually creating one right. How do we do that. And how do we make sure that it like follows the migrations we got/make
+- fixing some errors etc.
+- is it best practise, even though we got like a databasedump, to have a seeder, that would initialize the db with the correct tables etc, if there is no dumpfile? 
+
+ASP.NET Core;
+- stuff about error messages; The first thing in endpoint controllers we are checking if (!ModelState.IsValid) return BadRequest(ModelState); But this actually never gets called does it? because the return is not like BadRequest, but it is a validationproblem. 
+- Can we make our own validationProblem later during like the manual validation of the data. 
+
+csvformatter;
+after first searching the whole web, trying everything, trying to work around nested objects showing in csv format, error messages also getting formatted and what not. chatGPT was not really usefull. I gave up, and finally chatGPT gave up aswell; after shouting 200 times to fix the problems, it finally gave a somewhat working solution.
+
+swagger:
+- ASP.net Core backend, using swaggerUI. currently it shows no summary, and like no details about parameters. it should be possible to like have comments in the code, that show up on swaggerui aswell right.
+- it should be possible to like automaticly generate like a spec file from a backend right, ASP.net Core. 
+- Possible to generate it without running the backend(which needs the db running...) but just from static command?
+- We dont have a startup() function, it seems that that is the problem that we cant use the swagger tofile command. Is there an easy workaround? or is there an easy way to like run the backend without connecting to database, but generating the specifications?
+- could you search more the web, and give me some sources of stuff that talks about the startup() class?
+
+Conclusion:
+Generative AI is good at small tasks. Most of the terminal commands were perfectly good, and gave a faster answer than searching the web would. At bigger tasks, problems that were formed in multiple files, an usefull answer was not always immediately found. If there is not as much information to find about the issue on the internet, it's a bit of a gamble whether chatGPT could give good help. With the automatic specification generation for example, without running the backend. Ai gave me quickly from the most random sources, but usefull link to people that got the same problem / a solution. For another case, the csvformatter; chatGPT went more in a loop, 'fixing' issues the same way 20 times. 
+In the end, I think my usage of generative ai in general had a positive impact on time usage. If after the first propmt, the ai was not as usefull as anticipated, immediately switching away from it gave the most benefits. 
