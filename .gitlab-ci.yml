@@ -1,0 +1,21 @@
+stages:
+  - build
+
+generate_openapi:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  only:
+    changes:
+      - backend/**/*
+  script:
+    - cd backend
+    - dotnet restore
+    - dotnet build -c Release
+    - dotnet run --no-build --urls http://localhost:3001 &
+    - sleep 5
+    - curl http://localhost:3001/swagger/v1/swagger.json -o ../specification/spec.json
+    - curl http://localhost:3001/swagger/v1/swagger.yaml -o ../specification/spec.yml
+  artifacts:
+    paths:
+      - specification/spec.json
+      - specification/spec.yml

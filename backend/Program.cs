@@ -122,10 +122,14 @@ await context.Database.MigrateAsync();
 app.UseCors("default");
 
 // If we are in development, we enable Swagger UI
+app.UseSwagger();
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+        app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "backend v1");
+        c.RoutePrefix = "swagger";
+    });
 }
 
 // Find all Controller classes/implementations in the current application and
