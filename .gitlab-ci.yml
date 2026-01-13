@@ -1,5 +1,6 @@
 stages:
   - build
+  - dockerize
 
 generate_openapi:
   stage: build
@@ -20,3 +21,15 @@ generate_openapi:
   artifacts:
     paths:
       - specification/spec.json
+
+deploy_backend:
+  image: docker:24.0.5
+  stage: deploy
+  # only:
+  #   - main
+  services:
+    - docker:24.0.5-dind
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker build -t $CI_REGISTRY/$CI_PROJECT_PATH/backend:latest ./backend
+    - docker push $CI_REGISTRY/$CI_PROJECT_PATH/backend:latest
