@@ -141,7 +141,7 @@ const fetchCityAverage = async () => {
             hasErrors: cityFilters.hasErrors !== null ? cityFilters.hasErrors.toString() : '',
             isOnline: cityFilters.isOnline !== null ? cityFilters.isOnline.toString() : ''
         })
-        const res = await fetch(`http://localhost:3001/analytics/average?${query.toString()}`)
+        const res = await fetch(`http://localhost:8080/analytics/average?${query.toString()}`)
         cityResults.value = await res.json()
     } 
     catch (err){
@@ -163,7 +163,7 @@ const resetCityAverage = () => {
 
 onMounted(async () => {
     loadingCities.value = true
-    const res = await fetch(`http://localhost:3001/analytics/cities`)
+    const res = await fetch(`http://localhost:8080/analytics/cities`)
     cities.value = await res.json()
     loadingCities.value = false
 
