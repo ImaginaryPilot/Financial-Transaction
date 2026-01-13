@@ -1,5 +1,8 @@
 <template>
     <div>
+        <div class="header-actions">
+            <CurrencySelector @currency-change="onCurrencyChange" />
+        </div>
         <div class="filter-panel">
             <div class="filter-header">
                 <h3>State Daily Transaction Amount</h3>
@@ -71,13 +74,13 @@
                     <thead>
                         <tr>
                         <th>Date</th>
-                        <th>Total Amount (USD)</th>
+                        <th>Total Amount ({{ selectedCurrency }})</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="r in stateResults" :key="r.date">
                         <td>{{ DateFormatter.formatDate(r.date) }}</td>
-                        <td>{{ r.totalAmount.toFixed(2) }}</td>
+                        <td>{{ getFormattedAmount(r.totalAmount, r.date) }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -89,9 +92,12 @@
 <script setup lang="ts">
 import ListFilter from '@/components/filters/ListFilter.vue'
 import SelectFilter from '@/components/filters/SelectFilter.vue'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { DateFormatter } from '@/utils/dateFormatter'
+import { CurrencyFormatter } from '@/utils/currencyFormatter'
 import PaginationControls from '@/components/transactions/PaginationControls.vue'
+import CurrencySelector from '@/components/CurrencySelector.vue'
+import currencyConverter from '@/services/currencyConverter'
 
 const years = DateFormatter.getYearRange()
 const months = DateFormatter.getMonths()
@@ -99,6 +105,10 @@ const monthIndices = Array.from({ length: 12 }, (_, i) => i + 1)
 const hasMore = ref(true)
 const ALLOWED_LIMITS = [10, 20, 50, 100] as const
 type PageLimit = typeof ALLOWED_LIMITS[number]
+
+// Currency selector
+const selectedCurrency = ref<string>('USD')
+const convertedAmounts = ref<Map<string, string>>(new Map())
 
 interface StateFilters{
   state: string
@@ -212,9 +222,48 @@ const onLimitChange = (newLimit: number | string) => {
   stateFilters.page = 1
   fetchStateTotal(true)
 }
+
+const onCurrencyChange = (currency: string): void => {
+  selectedCurrency.value = currency
+}
+
+const formatAmount = async (amount: number, currency: string, dateKey: string): Promise<void> => {
+  const converted = await currencyConverter.convert(amount, 'USD', currency)
+  const formatted = CurrencyFormatter.formatCurrency(converted, currency)
+  convertedAmounts.value.set(dateKey, formatted)
+}
+
+const getFormattedAmount = (amount: number, dateKey: string): string => {
+  const cached = convertedAmounts.value.get(dateKey)
+  if (cached) {
+    return cached
+  }
+  // Fallback while loading
+  return CurrencyFormatter.formatCurrency(amount, 'USD')
+}
+
+// Watch for currency changes and re-convert all amounts
+watch(() => selectedCurrency.value, () => {
+  convertedAmounts.value.clear()
+  stateResults.value.forEach(result => {
+    formatAmount(result.totalAmount, selectedCurrency.value, result.date)
+  })
+}, { immediate: true })
+
+// Convert amounts when results change
+watch(() => stateResults.value, () => {
+  convertedAmounts.value.clear()
+  stateResults.value.forEach(result => {
+    formatAmount(result.totalAmount, selectedCurrency.value, result.date)
+  })
+})
 </script>
 
 <style scoped>
+.header-actions {
+  margin-bottom: 20px;
+}
+
 .filter-panel {
   background: #f9f9f9;
   border: 1px solid #e0e0e0;

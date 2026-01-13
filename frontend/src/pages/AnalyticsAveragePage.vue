@@ -1,5 +1,8 @@
 <template>
     <div>
+        <div class="header-actions">
+            <CurrencySelector @currency-change="onCurrencyChange" />
+        </div>
         <div class="filter-panel">
             <div class="filter-header">
                 <h3>City Average Transaction Amount</h3>
@@ -63,7 +66,7 @@
                         <th>City</th>
                         <th>Year</th>
                         <th>Month</th>
-                        <th>Average Amount</th>
+                        <th>Average Amount ({{ selectedCurrency }})</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -71,7 +74,7 @@
                         <td>{{ r.city }}</td>
                         <td>{{ r.year }}</td>
                         <td>{{ months[r.month - 1] }}</td>
-                        <td>{{ r.averageAmount.toFixed(2) }}</td>
+                        <td>{{ getFormattedAmount(r.averageAmount, r.city + '-' + r.year + '-' + r.month) }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -84,8 +87,11 @@
 <script setup lang="ts">
 import ListFilter from '@/components/filters/ListFilter.vue'
 import SelectFilter from '@/components/filters/SelectFilter.vue'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { DateFormatter } from '@/utils/dateFormatter'
+import { CurrencyFormatter } from '@/utils/currencyFormatter'
+import CurrencySelector from '@/components/CurrencySelector.vue'
+import currencyConverter from '@/services/currencyConverter'
 
 interface CityFilters{
     city: string
@@ -156,6 +162,45 @@ const resetCityAverage = () => {
     cityResults.value = []
 }
 
+// Currency selector
+const selectedCurrency = ref<string>('USD')
+const convertedAmounts = ref<Map<string, string>>(new Map())
+
+const onCurrencyChange = (currency: string): void => {
+  selectedCurrency.value = currency
+}
+
+const formatAmount = async (amount: number, currency: string, resultKey: string): Promise<void> => {
+  const converted = await currencyConverter.convert(amount, 'USD', currency)
+  const formatted = CurrencyFormatter.formatCurrency(converted, currency)
+  convertedAmounts.value.set(resultKey, formatted)
+}
+
+const getFormattedAmount = (amount: number, resultKey: string): string => {
+  const cached = convertedAmounts.value.get(resultKey)
+  if (cached) {
+    return cached
+  }
+  // Fallback while loading
+  return CurrencyFormatter.formatCurrency(amount, 'USD')
+}
+
+// Watch for currency changes and re-convert all amounts
+watch(() => selectedCurrency.value, () => {
+  convertedAmounts.value.clear()
+  cityResults.value.forEach(result => {
+    formatAmount(result.averageAmount, selectedCurrency.value, result.city + '-' + result.year + '-' + result.month)
+  })
+}, { immediate: true })
+
+// Convert amounts when results change
+watch(() => cityResults.value, () => {
+  convertedAmounts.value.clear()
+  cityResults.value.forEach(result => {
+    formatAmount(result.averageAmount, selectedCurrency.value, result.city + '-' + result.year + '-' + result.month)
+  })
+})
+
 onMounted(async () => {
     loadingCities.value = true
     const cityRes = await fetch(`http://localhost:3001/analytics/cities`)
@@ -170,6 +215,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.header-actions {
+  margin-bottom: 20px;
+}
+
 .filter-panel {
   background: #f9f9f9;
   border: 1px solid #e0e0e0;
