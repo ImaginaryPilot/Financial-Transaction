@@ -1,6 +1,6 @@
 <template>
   <div class="home-page">
-    <h2>Welcome to Financial Dashboard Of Hell</h2>
+    <h2>Welcome to Financial Dashboard</h2>
     <p>Select a section from the navigation above, or search for a transaction by ID.</p>
 
     <div class="search-container">

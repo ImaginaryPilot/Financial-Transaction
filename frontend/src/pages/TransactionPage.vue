@@ -148,6 +148,7 @@ const onLimitChange = (newLimit: number) => {
 
 // Load transactions when component mounts
 onMounted(async () => {
+  console.log(transactions.value)
   loadTransactions()
 })
 
