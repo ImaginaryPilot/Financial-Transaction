@@ -137,6 +137,18 @@ class ApiClient {
     await this.client.delete(`/transactions/client/${clientId}`)
   }
 
+  // Delete transactions in bulk with optional year/month filters
+  async bulkDeleteTransactions(clientId: number, year?: number, month?: number): Promise<{ deletedCount: number }> {
+    const params: Record<string, any> = {
+      ClientId: clientId,
+    }
+    if (year) params.Year = year
+    if (month) params.Month = month
+
+    const response = await this.client.delete<{ deletedCount: number }>('/transactions', { params })
+    return response.data
+  }
+
   // Get city statistics for transactions
   async getCityStats(
     city: string,

@@ -2,7 +2,10 @@
   <div class="transaction-container">
     <div class="header-actions">
       <CurrencySelector @currency-change="onCurrencyChange" />
-      <button @click="showCreateModal = true" class="btn-create">Create Transaction</button>
+      <div class="action-buttons">
+        <button @click="showBulkDeleteModal = true" class="btn-bulk-delete">Bulk Delete</button>
+        <button @click="showCreateModal = true" class="btn-create">Create Transaction</button>
+      </div>
     </div>
     
     <FilterPanel @apply="applyFilters" @reset="resetFilters" :loading="loading" />
@@ -34,10 +37,16 @@
       @updated="handleTransactionUpdated"
     />
 
-    <CreateTransactionModal
+    <CreateTransaction
       v-if="showCreateModal"
       @close="showCreateModal = false"
       @created="handleTransactionCreated"
+    />
+
+    <BulkDelete
+      v-if="showBulkDeleteModal"
+      @close="showBulkDeleteModal = false"
+      @deleted="handleBulkDeleted"
     />
   </div>
 </template>
@@ -49,7 +58,8 @@ import type { Transaction } from '@/services/apiClient'
 import FilterPanel from '@/components/FilterPanel.vue'
 import CurrencySelector from '@/components/CurrencySelector.vue'
 import TransactionDetails from '@/components/TransactionDetails.vue'
-import CreateTransactionModal from '@/components/CreateTransactionModal.vue'
+import CreateTransaction from '@/components/CreateTransaction.vue'
+import BulkDelete from '@/components/BulkDelete.vue'
 import PaginationControls from '@/components/transactions/PaginationControls.vue'
 import TransactionTable from '@/components/transactions/TransactionTable.vue'
 import TransactionState from '@/components/transactions/TransactionState.vue'
@@ -94,6 +104,9 @@ const selectedTransaction = ref<Transaction | null>(null)
 // Create modal visibility
 const showCreateModal = ref<boolean>(false)
 
+// Bulk delete modal visibility
+const showBulkDeleteModal = ref<boolean>(false)
+
 // Selected currency
 const selectedCurrency = ref<string>('USD')
 
@@ -114,6 +127,11 @@ const handleTransactionUpdated = (): void => {
 
 // Handle transaction creation and refresh list
 const handleTransactionCreated = (): void => {
+  loadTransactions()
+}
+
+// Handle bulk deletion and refresh list
+const handleBulkDeleted = (): void => {
   loadTransactions()
 }
 
@@ -188,6 +206,11 @@ watch(
   margin-bottom: 20px;
 }
 
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
 .btn-create {
   padding: 10px 16px;
   background-color: #27ae60;
@@ -206,5 +229,25 @@ watch(
 
 .btn-create:active {
   background-color: #1e8449;
+}
+
+.btn-bulk-delete {
+  padding: 10px 16px;
+  background-color: #d32f2f;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-bulk-delete:hover {
+  background-color: #c62828;
+}
+
+.btn-bulk-delete:active {
+  background-color: #b71c1c;
 }
 </style>
