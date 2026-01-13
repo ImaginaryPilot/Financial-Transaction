@@ -38,11 +38,14 @@ var builder = WebApplication.CreateBuilder(args);
 // allow us to inject them into our controllers and other classes.
 
 // Add database connection
-var dbConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-Console.WriteLine($"Using database connection string: {dbConnectionString}");
-builder.Services.AddDbContext<DatabaseContext>(options =>
-    options.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString),
-        mySqlOptions => mySqlOptions.CommandTimeout(300)));
+if (!builder.Environment.IsEnvironment("CI"))
+{
+    var dbConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    Console.WriteLine($"Using database connection string: {dbConnectionString}");
+    builder.Services.AddDbContext<DatabaseContext>(options =>
+        options.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString),
+            mySqlOptions => mySqlOptions.CommandTimeout(300)));
+}
 
 // We say that in developer mode, Entity Framework might give us some hints
 // about database errors
@@ -58,13 +61,13 @@ builder.Services.AddScoped<MerchantRepository>();
 builder.Services.AddControllers(options =>
 {
     options.OutputFormatters.Add(new CSVOutputFormatter());
-    
+
     // Return  406 Not Acceptable response if client requests unsupported media type
     options.ReturnHttpNotAcceptable = true;
-    
+
     // Follow the Accept header for content negotiation
     options.RespectBrowserAcceptHeader = true;
-    
+
     // Remove any HTML/XML formatters to ensure we never return HTML
     var htmlFormatter = options.OutputFormatters.FirstOrDefault(f => f.GetType().Name.Contains("Html"));
     if (htmlFormatter != null)
@@ -84,7 +87,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(config =>
 {
     config.EnableAnnotations(); // we will use attributes for further specification
-    
+
     var xmlFile = "backend.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
@@ -125,11 +128,11 @@ app.UseCors("default");
 app.UseSwagger();
 if (app.Environment.IsDevelopment())
 {
-        app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "backend v1");
-        c.RoutePrefix = "swagger";
-    });
+    app.UseSwaggerUI(c =>
+ {
+     c.SwaggerEndpoint("/swagger/v1/swagger.json", "backend v1");
+     c.RoutePrefix = "swagger";
+ });
 }
 
 // Find all Controller classes/implementations in the current application and

@@ -4,6 +4,8 @@ stages:
 generate_openapi:
   stage: build
   image: mcr.microsoft.com/dotnet/sdk:9.0
+  variables:
+    ASPNETCORE_ENVIRONMENT: "CI" 
   before_script:
     - dotnet tool install --global Swashbuckle.AspNetCore.Cli
     - export PATH="$PATH:/root/.dotnet/tools"
