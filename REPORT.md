@@ -68,6 +68,184 @@ This, however, is just a general guideline on how the distribution of work was d
 
 This section contains the uses of AI, with the prompts used, usefulness and overall reflection of AI.
 
+Kailu Lorenzo Pucciarelli (S5879183): 
+
+The AI I used was ChatGPT 4.0 for understanding concepts and guidance with my programming for backend, frontend and a little of docker.
+
+The prompts used were:
+- "never  give me the code and just guide me with implementing the backend. I have this project and need to implement it in C# using .Net ASP Core Web Api but I have never used it. can you give me a rundown of it?"
+- "what are repositoties? are they to connect the git?"
+- "what re .envs? "
+- "why do i need a seperate folder with a seperate model called apiModel? can I not just the same model in the Model folder?"
+- "how do I sintall the dotnet in my linux distro? I have kubunty"
+- "what possible files ould I omit from the .gitignore for the backend?"
+- "what is docker?"
+- "how do I step up docker on my compuer?"
+- "why is docker compsoe not working/"
+- "i downloade it like ou told me to and it returns with version not dound?????"
+- "why is docker not workkkkingi on m y compyer fdslifhsdifjaiof8. I need compsoe no? I ahve donwnloaded it but doesn;t work ijfioaoufdisjf"
+- "whats a database context for my project> Like what does it do?"
+- "how do i curl my backend to see if it responds"
+- "how do I start up my backend in my terminal? Like what commands do I need to use"
+- "can you give me a dummy prompt in the curl to test my api backend. Idk if it works or not yet and I wanna check the GET request"
+- "why do I have appsettings.Development.json, is it useful? Can i not just have appsettings.jsona nd remove the other one?"
+- "whats a dockerfile?"
+- "why use docker and split them into containers"
+- "is docker like a self contained entity that has all the references in it? like for example it is a box with items inside and you can update the items and ship the box anywhere and anyoe has access to the contenet of the box so long as they have it?"
+- "why is my databse dump not working. I downloaded a databaseDump.sql from my friend and he told me how to install it, like put it into the data/sql and it should run up but its just causing errors. it doesn't want to fill the db"
+- "how does the frontend know or access the api from the backend? does it reference each other?"
+- "I want to test if the backend returns json or not, can you give me a curl that checks if the request is valid or not and then if it returns html?"
+- "what is vue and why when i lok at the files, all the text is just white? im in vs, am i missing something?"
+- "how does vue work? is it just like a plugin like laravel but for frontend? "
+- "my frind made a basic frontend page but the page isnt good plus there is not routing, any idea how i could implement that? "
+- "can you give me a basic dummy template for the home page and analytics page? I wanna see if the routing works"
+- "what the hell are there errors from vue on these filters like this one?     options: Record<string | number | boolean, string> Type 'string | number | boolean' does not satisfy the constraint 'string | number | symbol'.
+  Type 'boolean' is not assignable to type 'string | number | symbol'.ts-plugin(2344)? the code runs just fine but the code that my firned implemented ha these errors?"
+- "can you help me he styling for the Analytics page? it looks ugly as shit and my eyes burn from it"
+- "can you help with the set up of city average amount transactions? I have the endpoint sey u already in the backend with the apicontroller.cs and it returns everything I need."
+
+Most of the prompts provided me with relative clarity on the questions I asked. It allowed me to narrow my focus on specific and key parts that previously I could not understand and guide me just enough that it would allow me to still challenge myself to learn. It allowed me to learn the use of C# .Net ASP WEB API and its intricacies. It also allowed me to learn Vue.js framework with a bit of TypeScript. However, it did waste my time for certain prompts as I could have simply gone to the documentation and learn from there. Additionally, the AI would annoy me at times to the point where I smash my desk with the answer it gives (the set up of docker being the main issue). This is a rising issue with the overall use of AI as although it looks great to use, the hallucinations and misinformation it spreads caused me numerous fits with my desk sadly.
+
+Example:
+- "what are composables and components in vue? are they necessary? can i not just the page?"
+```
+Ah, you’re diving into the core architecture of Vue 3—this can get a little nuanced, but I’ll break it down carefully. Let’s go step by step.
+
+1. Components in Vue
+
+What they are:
+Components are reusable pieces of UI. Think of them as custom HTML elements that encapsulate template + logic + styling.
+
+For example, a button component:
+
+<!-- MyButton.vue -->
+<template>
+  <button @click="handleClick">{{ label }}</button>
+</template>
+
+<script setup>
+const props = defineProps({
+  label: String
+})
+function handleClick() {
+  alert('Clicked!')
+}
+</script>
+
+<style scoped>
+button { background-color: blue; color: white; padding: 8px 12px; }
+</style>
+
+
+You can use it anywhere in your app:
+
+<MyButton label="Save" />
+
+
+Why use components:
+
+Reusability (write once, use everywhere)
+
+Separation of concerns (UI, logic, styles together but isolated)
+
+Easier testing & maintenance
+
+Makes your app more modular
+
+2. Composables in Vue (Vue 3 / Composition API)
+
+What they are:
+Composables are functions that encapsulate reusable logic. They don’t define UI; they define behavior. Usually, these are written in a separate .js or .ts file and imported where needed.
+
+Example: a composable to track window size:
+
+// useWindowSize.js
+import { ref, onMounted, onUnmounted } from 'vue'
+
+export function useWindowSize() {
+  const width = ref(window.innerWidth)
+  const height = ref(window.innerHeight)
+
+  function update() {
+    width.value = window.innerWidth
+    height.value = window.innerHeight
+  }
+
+  onMounted(() => window.addEventListener('resize', update))
+  onUnmounted(() => window.removeEventListener('resize', update))
+
+  return { width, height }
+}
+
+
+Then in a component:
+
+<script setup>
+import { useWindowSize } from './useWindowSize'
+
+const { width, height } = useWindowSize()
+</script>
+
+<template>
+  <p>Window: {{ width }} x {{ height }}</p>
+</template>
+
+
+Why use composables:
+
+Encapsulate logic, not UI
+
+Reuse across components/pages
+
+Keeps components clean and focused on the template
+
+3. Are they necessary?
+
+No, not strictly.
+
+You can technically write everything in a single page component.
+
+For small projects, this is fine.
+
+But as your app grows:
+
+Pages get huge and messy
+
+Logic duplication becomes a problem
+
+Testing/reusing parts becomes harder
+
+Think of it like Lego blocks:
+
+Pages = big Lego structures
+
+Components = mini Lego bricks
+
+Composables = instructions to build parts of the bricks repeatedly
+
+4. When can you skip components/composables?
+
+Tiny app with 1–2 pages
+
+No repeated logic or UI
+
+You’re okay with some duplication
+
+Otherwise, Vue encourages breaking things down. It’s not mandatory, but it’s a best practice.
+
+💡 Quick analogy:
+
+Component: a reusable widget like a button or navbar
+
+Composable: a reusable function like “fetch data from API” or “track mouse position”
+
+Page: the overall view that uses components and composables
+
+If you want, I can draw a diagram showing how pages, components, and composables interact—it makes it super intuitive.
+
+Do you want me to do that?
+```
+
 
 Radu Bordescu (S5863430):
 
