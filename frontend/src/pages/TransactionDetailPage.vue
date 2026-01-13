@@ -61,7 +61,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 const isLocal = window.location.hostname === 'localhost'
 const apiBase = isLocal
-  ? 'http://localhost:3001'
+  ? 'http://localhost:8080'
   : 'https://webeng.digital-lab.dev'
 
 const ticket = '9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
