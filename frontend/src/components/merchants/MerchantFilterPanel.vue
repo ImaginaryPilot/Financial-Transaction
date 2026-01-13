@@ -68,7 +68,7 @@
     <!-- Active Filters Display -->
     <ActiveFiltersBadge :active-filter-count="activeFilterCount">
       <FilterTag 
-        v-if="filters.rawId"
+        v-if="filters.rawId !== undefined && filters.rawId !== null"
         :label="`Raw ID: ${filters.rawId}`"
         @clear="clearFilter('rawId')"
       />
