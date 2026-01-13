@@ -58,8 +58,8 @@ vm_deploy:
     - echo "StrictHostKeyChecking no" > ~/.ssh/config
   script:
     - |
-      ssh $CI_SSH_HOST << 'EOF'
-        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+      ssh $CI_SSH_HOST bash -s << EOF
+        echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
         cd webengin
         docker compose up -d --pull always
       EOF
