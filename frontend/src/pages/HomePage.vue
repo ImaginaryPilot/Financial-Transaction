@@ -29,6 +29,12 @@ import { ref } from 'vue'
 import { type Transaction } from '@/services/apiClient'
 import { useRouter } from 'vue-router'
 
+const isLocal = window.location.hostname === 'localhost'
+const apiBase = isLocal
+  ? 'http://localhost:8080'
+  : 'https://webeng.digital-lab.dev/?warpgate-ticket=9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
+
+
 const router = useRouter()
 const transactionId = ref<number | null>(null)
 const searchedTransaction = ref<Transaction | null>(null)
@@ -46,7 +52,7 @@ const searchTransaction = async (): Promise<void> => {
   searchedTransaction.value = null
 
   try {
-    const res = await fetch(`http://localhost:3001/transactions/${transactionId.value}`)
+    const res = await fetch(`${apiBase}/transactions/${transactionId.value}`)
     if (!res.ok) {
       if (res.status === 404) {
         error.value = `Transaction with ID ${transactionId.value} not found`
