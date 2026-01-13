@@ -1,0 +1,83 @@
+<template>
+  <div class="transaction-container">
+    <CurrencySelector @currency-change="onCurrencyChange" />
+    
+    <FilterPanel @apply="applyFilters" @reset="resetFilters" :loading="loading" />
+
+    <PaginationControls 
+      :loading="loading"
+      :current-page="currentPage"
+      @refresh="loadTransactions"
+      @previous="previousPage"
+      @next="nextPage"
+    />
+
+    <TransactionState :error="error" :transactions="transactions">
+      <TransactionTable 
+        :transactions="transactions"
+        :selected-currency="selectedCurrency"
+        @view="viewDetails"
+      />
+    </TransactionState>
+
+    <TransactionDetails 
+      v-if="selectedTransaction" 
+      :transaction="selectedTransaction" 
+      :selected-currency="selectedCurrency" 
+      @close="selectedTransaction = null" 
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { useTransactions } from '../composables/useTransactions'
+import type { Transaction } from '../services/apiClient'
+import FilterPanel from './FilterPanel.vue'
+import CurrencySelector from './CurrencySelector.vue'
+import TransactionDetails from './TransactionDetails.vue'
+import PaginationControls from './transactions/PaginationControls.vue'
+import TransactionTable from './transactions/TransactionTable.vue'
+import TransactionState from './transactions/TransactionState.vue'
+
+// Use transactions composable
+const {
+  transactions,
+  loading,
+  error,
+  currentPage,
+  pageSize,
+  loadTransactions,
+  previousPage,
+  nextPage,
+  applyFilters,
+  resetFilters,
+} = useTransactions()
+
+// Selected transaction for modal
+const selectedTransaction = ref<Transaction | null>(null)
+
+// Selected currency
+const selectedCurrency = ref<string>('USD')
+
+// Open details modal for selected transaction
+const viewDetails = (transaction: Transaction): void => {
+  selectedTransaction.value = transaction
+}
+
+// Update selected currency when user changes it
+const onCurrencyChange = (currency: string): void => {
+  selectedCurrency.value = currency
+}
+
+// Load transactions when component mounts
+onMounted(() => {
+  loadTransactions()
+})
+</script>
+
+<style scoped>
+.transaction-container {
+  padding: 20px 0;
+}
+</style>

@@ -35,10 +35,10 @@ namespace RUG.WebEng.Group30.Migrations
 
                     b.Property<string>("MerchantCity")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<string>("MerchantState")
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<int>("RawMerchantId")
                         .HasColumnType("int");
@@ -47,6 +47,10 @@ namespace RUG.WebEng.Group30.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MerchantCity");
+
+                    b.HasIndex("MerchantState");
 
                     b.ToTable("Merchants");
                 });
@@ -79,11 +83,23 @@ namespace RUG.WebEng.Group30.Migrations
 
                     b.Property<string>("UseChip")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Amount");
+
+                    b.HasIndex("CardId");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("Date");
+
                     b.HasIndex("MerchantId");
+
+                    b.HasIndex("UseChip");
+
+                    b.HasIndex("ClientId", "Date");
 
                     b.ToTable("Transactions");
                 });

@@ -40,7 +40,8 @@ var builder = WebApplication.CreateBuilder(args);
 var dbConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 Console.WriteLine($"Using database connection string: {dbConnectionString}");
 builder.Services.AddDbContext<DatabaseContext>(options =>
-    options.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString)));
+    options.UseMySql(dbConnectionString, ServerVersion.AutoDetect(dbConnectionString),
+        mySqlOptions => mySqlOptions.CommandTimeout(300)));
 
 // We say that in developer mode, Entity Framework might give us some hints
 // about database errors
@@ -67,6 +68,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(config =>
 {
     config.EnableAnnotations(); // we will use attributes for further specification
+    
+    var xmlFile = "backend.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        config.IncludeXmlComments(xmlPath);
+    }
 });
 
 // Register a CORS policy that allows traffic from all sources (do NOT use this
@@ -94,7 +102,7 @@ var app = builder.Build();
 using var scope = app.Services.CreateScope();
 using var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
 await context.Database.MigrateAsync();
-await DatabaseSeeder.InitializeAsync(context);
+// await DatabaseSeeder.InitializeAsync(context);
 
 // Specify which CORS policy to use - registered above
 app.UseCors("default");

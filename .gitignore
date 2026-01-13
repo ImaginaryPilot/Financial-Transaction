@@ -1,6 +1,10 @@
 # IDEs
 .idea/
 .vscode/
+webEngin.sln
+
+frontend/node_modules/
+backend/node_modules/
 
 # OS Files
 .DS_Store
@@ -9,6 +13,8 @@ Thumbs.db
 # Build Artifacts
 bin/
 obj/
+node_modules/
+dist/
 
 # Logs
 *.log
