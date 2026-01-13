@@ -59,6 +59,12 @@
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+const isLocal = window.location.hostname === 'localhost'
+const apiBase = isLocal
+  ? 'http://localhost:3001'
+  : 'https://webeng.digital-lab.dev'
+
+const ticket = '9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
 
 const route = useRoute()
 const router = useRouter()
@@ -69,7 +75,7 @@ const loading = ref(true)
 
 const fetchTransaction = async() => {
     try {
-        const res = await fetch(`http://localhost:3001/transactions/${id}`)
+        const res = await fetch(`${apiBase}/transactions/${id}?warpgate-ticket=${ticket}`)
         if (!res.ok) {
         if (res.status === 404) {
             transaction.value = null
