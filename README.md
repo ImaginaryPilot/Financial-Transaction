@@ -19,7 +19,7 @@ The next step is to set up a configuration file `.env` by copying the template f
 **Note!**: You will need a database dump file in `data/sql/` to seed the database with transaction data, **before** running Docker Compose. This file is not included in the repository. Contact the project maintainers for access to the transaction dataset.
 
 Finally, you can get going by running `docker compose up` in the project main directory. It should now automatically build the docker images and start the services: a MariaDB database, the ASP.NET Core backend, and the Vue.js frontend. It will also automatically seed the database based on the SQL export in the `/data/sql` folder. You will see the import process notices scroll by - wait until all data has been imported and the database is up. This might take a minute.
-
+ 
 ## Accessing the applicationsapplications:
 
 - **Frontend**: Visit `http://localhost:5173` view the Vue.js web application
