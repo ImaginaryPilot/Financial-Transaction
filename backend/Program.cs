@@ -117,10 +117,13 @@ var app = builder.Build();
 // We only enable auto-seeding of the database if we enable the preprocessor step
 // below. Default is disabled since this takes over 45 minutes - it is quicker to
 // use the provided `.sql` files and import those.
-using var scope = app.Services.CreateScope();
-using var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
-await context.Database.MigrateAsync();
 
+if (!app.Environment.IsEnvironment("CI"))
+{
+    using var scope = app.Services.CreateScope();
+    using var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+    await context.Database.MigrateAsync();
+}
 // Specify which CORS policy to use - registered above
 app.UseCors("default");
 
