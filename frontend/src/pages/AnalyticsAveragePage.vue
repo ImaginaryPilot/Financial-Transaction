@@ -93,6 +93,12 @@ import { CurrencyFormatter } from '@/utils/currencyFormatter'
 import CurrencySelector from '@/components/CurrencySelector.vue'
 import currencyConverter from '@/services/currencyConverter'
 
+const isLocal = window.location.hostname === 'localhost'
+
+const apiBase = isLocal
+  ? 'http://localhost:8080'
+  : 'https://webeng.digital-lab.dev/?warpgate-ticket=9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
+
 interface CityFilters{
     city: string
     hasErrors: boolean | null
@@ -142,7 +148,7 @@ const fetchCityAverage = async () => {
             hasErrors: cityFilters.hasErrors !== null ? cityFilters.hasErrors.toString() : '',
             isOnline: cityFilters.isOnline !== null ? cityFilters.isOnline.toString() : ''
         })
-        const res = await fetch(`http://localhost:3001/analytics/average?${query.toString()}`)
+        const res = await fetch(`${apiBase}/analytics/average?${query.toString()}`)
         cityResults.value = await res.json()
     } 
     catch (err){
@@ -203,7 +209,7 @@ watch(() => cityResults.value, () => {
 
 onMounted(async () => {
     loadingCities.value = true
-    const cityRes = await fetch(`http://localhost:3001/analytics/cities`)
+    const cityRes = await fetch(`${apiBase}/analytics/cities`)
     cities.value = await cityRes.json()
     loadingCities.value = false
 

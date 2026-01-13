@@ -99,6 +99,13 @@ import PaginationControls from '@/components/transactions/PaginationControls.vue
 import CurrencySelector from '@/components/CurrencySelector.vue'
 import currencyConverter from '@/services/currencyConverter'
 
+
+const isLocal = window.location.hostname === 'localhost'
+
+const apiBase = isLocal
+  ? 'http://localhost:8080'
+  : 'https://webeng.digital-lab.dev/?warpgate-ticket=9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
+
 const years = DateFormatter.getYearRange()
 const months = DateFormatter.getMonths()
 const monthIndices = Array.from({ length: 12 }, (_, i) => i + 1)
@@ -162,7 +169,7 @@ const fetchStateTotal = async (silent = false) => {
             limit: stateFilters.limit.toString(),
             offset: offset.toString()
         })
-        const res = await fetch(`http://localhost:3001/analytics/total?${query.toString()}`)
+        const res = await fetch(`${apiBase}/analytics/total?${query.toString()}`)
         const data  = await res.json()
         stateResults.value = data
 
@@ -186,7 +193,7 @@ const resetStateTotal = () => {
 
 onMounted(async () => {
     loadingStates.value = true
-    const stateRes = await fetch(`http://localhost:3001/analytics/states`)
+    const stateRes = await fetch(`${apiBase}/analytics/states`)
     states.value = await stateRes.json()
     loadingStates.value = false
 
