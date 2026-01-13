@@ -13,12 +13,13 @@ Initially we chose FastAPI for the backend, however upon further discussion, we 
 For the frontend, we opted towards Vue.js using Typescript as this was a recommended option from the assignment document. In addition, the tutorials were conducted using JavaScript/TypeScript, thus it was easier to learn and implement in the project.
 
 ## Fulfillments
+**Note:** We did not name our client id in snake case `client_id` but rather in camelCase `ClientId` and we were consistent of this throughout the entire project. 
 
-Requirements 1-3 are all incorported in the `specification/spec.yml` file, which includes the entire design of the API which can be seen using the Swagger plugin.
+Requirements 1 are all incorported in the `specification/spec.yml` file, which includes the entire design of the API which can be seen using the Swagger plugin. The endpoints designed indeed cover all possible actions of retrieving, creating, updating and deleting of a transaction, in addition to the design of the analytics with average and total amounts. The JSON is returned as a default from the API with the CSV representation possible if the user specifies.
 
-Requirement 4 is fulfilled in the `backend` folder, which contains the implemented version of the API using C#. The documentation of the backend is appropriately included in the Swagger plugin when run or with the comments included.
+Requirement 4 is fulfilled in the `backend` folder, which contains the implemented version of the API using C#. The documentation of the backend is appropriately included in the Swagger plugin when run or with the comments included. The DB persistence is ensured using mariadb. All requests and responses follow the API documentation and JSON with CSV are the only options returned.
 
-Requirement 5 is fulfilled in the `frontend` folder, which contains the implemented version of the frontend for the Web app. All functionalities mentioned in the design and implemented in the backend are easily accessible using the UI created.
+Requirement 5 is fulfilled in the `frontend` folder, which contains the implemented version of the frontend for the Web app. All functionalities mentioned in the design and implemented in the backend are easily accessible using the UI created. The visuals are all done with the use of TypeScript and Vue. All endpoints required are implemented with their respective urls.
 
 Requirement 6 is fulfilled in the root of the project with the `docker-compose.yml` which will run the entire web app with the singular command of `docker compose up` in the root terminal. The `.env`, although not accessible on the repository, has been incorporated to prevent any data leaks from reading the `docker-compose.yml` file itself. 
 
@@ -52,7 +53,7 @@ frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 Returned 304 in 2 ms
 frontend  |  HTTP  1/8/2026 6:02:02 PM 172.18.0.1 Returned 304 in 2 ms
 ```
 
-However, we believe the API Maturity Level is not 3 as we do not handle Hypermedia Controls and HATEOAS (Hypermedia as Transfer Engine Of Application State), nor do we use effective versioning.
+However, we believe the API Maturity Level is not 3 as we do not handle Hypermedia Controls and HATEOAS (Hypermedia as Transfer Engine Of Application State), nor do we use effective versioning. This is due to the fact that our API already handles the endpoints directly and for the scope of our project, having multiple links are unnecessary to be returned in the json.
 
 ## Distribution of Work
 

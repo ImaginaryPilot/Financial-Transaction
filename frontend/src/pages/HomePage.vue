@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import apiClient, { type Transaction } from '@/services/apiClient'
+import { type Transaction } from '@/services/apiClient'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -67,12 +67,6 @@ const searchTransaction = async (): Promise<void> => {
   } finally {
     searching.value = false
   }
-}
-
-const clearSearch = (): void => {
-  transactionId.value = null
-  searchedTransaction.value = null
-  error.value = null
 }
 </script>
 
