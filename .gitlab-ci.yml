@@ -1,6 +1,7 @@
 stages:
   - build
   - deploy
+  - vm_deploy
 
 generate_openapi:
   stage: build
@@ -47,3 +48,13 @@ deploy_frontend:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
     - docker build -t $CI_REGISTRY/$CI_PROJECT_PATH/frontend:latest ./frontend
     - docker push $CI_REGISTRY/$CI_PROJECT_PATH/frontend:latest
+
+vm_deploy:
+  image: alpine:latest
+  stage: vm_deploy
+  before_script:
+    - apk add --no-cache openssh-client
+  script:
+    - ssh $CI_SSH_HOST
+    - cd webengin
+    - docker compose up -d --pull always
