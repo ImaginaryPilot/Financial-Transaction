@@ -59,6 +59,7 @@ vm_deploy:
   script:
     - |
       ssh $CI_SSH_HOST << 'EOF'
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
         cd webengin
         docker compose up -d --pull always
       EOF
