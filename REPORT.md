@@ -29,6 +29,14 @@ Requirement 8 is fulfilled in the `projectPlan.md` file which contains a section
 
 Requirement 9 is fulfilled within this report with the section below called Generative AI Use.
 
+Additional requirements were fulfilled in combination with the necessary requirements. These were
+
+The use of a 3rd party api to change the currency of the amounts in any given situation that is updated in realtime. The API is from the exchangerate-v4 and thus it suffices for a 3rd party use.
+
+The deployment of a CI/CD Pipeline in gitlab. Implementing a `.gitlab-ci.yml` that builds, deploys and vm_deploys such that the Virtual Machine can then pull from the pipeline has also been created. 
+
+The inclusion of an additional endpoint in the form of Merchants. Filtering through and checking the merchants using a seperate endpoint was not included in the requirements and thus it suffices to consider it an additional endpoint.
+
 ## Maturity of RESTful API
 
 As maturity could be interpreted in many different ways, we initially would like to define what a mature RESTful API would mean. We used the Richardson REST Maturity Model to discern our very own API.
