@@ -13,8 +13,7 @@ export const router = createRouter({
         {path: '/', component: HomePage},
         {path: '/transactions', component: TransactionPage},
         {path: '/transactions/:id', component: TransactionDetailPage, props: true},
-        {path: '/analytics', component: AnalyticsPage},
-        {path: '/merchants', component: MerchantPage}
+        {path: '/merchants', component: MerchantPage},
         {path: '/analytics', component: AnalyticsPage},
         {path: '/analytics/average', component: AnalyticsAveragePage},
         {path: '/analytics/total', component: AnalyticsTotalPage}
