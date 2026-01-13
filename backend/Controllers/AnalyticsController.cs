@@ -117,6 +117,18 @@ public class AnalyticsController : AbstractController
         return Ok(cities);
     }
 
+    [HttpGet("states")]
+    public async Task<IActionResult> GetStates()
+    {
+        var states = await _transactions.SimpleCollection
+            .Select(t => t.Merchant.MerchantState)
+            .Distinct()
+            .OrderBy(s => s)
+            .ToListAsync();
+
+        return Ok(states);
+    }
+
     public class RequestModels
     {
         public class AverageFilter : Models.IApiQuery<Transaction>

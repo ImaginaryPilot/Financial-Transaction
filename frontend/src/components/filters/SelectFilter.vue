@@ -6,7 +6,7 @@
       :value="modelValue"
       @change="$emit('update:modelValue', $event.target.value === 'null' ? null : ($event.target.value === '' ? '' : (isNumber ? Number($event.target.value) : $event.target.value)))"
     >
-      <option :value="nullValue">{{ nullLabel }}</option>
+      <option v-if="nullLabel !== undefined && nullLabel !== null" :value="nullValue">{{ nullLabel }}</option>
       <option v-for="(label, value) in options" :key="value" :value="value">
         {{ label }}
       </option>
@@ -26,8 +26,6 @@ withDefaults(
     isNumber?: boolean
   }>(),
   {
-    nullLabel: 'Any',
-    nullValue: null,
     isNumber: false,
   }
 )
