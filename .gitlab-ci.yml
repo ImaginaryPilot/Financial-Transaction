@@ -25,11 +25,25 @@ generate_openapi:
 deploy_backend:
   image: docker:24.0.5
   stage: deploy
-  # only:
-  #   - main
+  rules:
+    - changes:
+        - backend/**/*
   services:
     - docker:24.0.5-dind
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
     - docker build -t $CI_REGISTRY/$CI_PROJECT_PATH/backend:latest ./backend
     - docker push $CI_REGISTRY/$CI_PROJECT_PATH/backend:latest
+
+deploy_frontend:
+  image: docker:24.0.5
+  stage: deploy
+  rules:
+    - changes:
+        - frontend/**/*
+  services:
+    - docker:24.0.5-dind
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker build -t $CI_REGISTRY/$CI_PROJECT_PATH/frontend:latest ./frontend
+    - docker push $CI_REGISTRY/$CI_PROJECT_PATH/frontend:latest
