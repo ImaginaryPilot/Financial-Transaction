@@ -63,16 +63,34 @@ class ApiClient {
   // Initialize API client with base URL and headers
   constructor() {
     const isLocal = window.location.hostname === 'localhost'
+
+    const apiBase = isLocal ? 'http://localhost:8080' : 'https://webeng.digital-lab.dev'
+    
     const apiUrl = isLocal ? 'http://localhost:8080' : 'https://webeng.digital-lab.dev/?warpgate-target=Group%2030%20HTTP%20Backend'
     
-    console.log('API Client initialized with URL:', apiUrl)
-    
     this.client = axios.create({
-      baseURL: apiUrl,
-      headers: {
-        'Content-Type': 'application/json'
-      }
+      baseURL: apiBase,
+      headers: { 'Content-Type': 'application/json' },
+      withCredentials: false,
+      params: {
+        'warpgate-ticket': '9b7bd0121dace33469528d404a869ae7433a6b7037d9f9595fa8face3',
+        'warpgate-target': 'Group 30 HTTP Backend'
+      },
+      validateStatus: status => status >= 200 && status < 500
     })
+
+    this.client.interceptors.request.use(config => {
+      if (!isLocal) {
+        config.params = {
+          ...(config.params || {}),
+          'warpgate-ticket':
+            '9b7bd0121dace33469528d404a869ae7433a6b7037bdb3797d9f9595fa8face3',
+          'warpgate-target':
+            'Group 30 HTTP Backend',
+        };
+      }
+      return config;
+    });
   }
 
   // Get merchant by ID
