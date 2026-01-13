@@ -1,6 +1,6 @@
 stages:
   - build
-  - dockerize
+  - deploy
 
 generate_openapi:
   stage: build
