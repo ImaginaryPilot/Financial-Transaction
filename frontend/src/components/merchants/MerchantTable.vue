@@ -9,6 +9,7 @@
           <th>State</th>
           <th>Zip Code</th>
           <th>MCC</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -19,6 +20,9 @@
           <td>{{ merchant.merchantState || '-' }}</td>
           <td>{{ merchant.zip || '-' }}</td>
           <td>{{ merchant.mcc }}</td>
+          <td>
+            <button @click="$emit('viewTransactions', merchant)" class="btn-transactions">View Transactions</button>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -30,6 +34,10 @@ import type { Merchant } from '../../services/apiClient'
 
 defineProps<{
   merchants: Merchant[]
+}>()
+
+defineEmits<{
+  viewTransactions: [merchant: Merchant]
 }>()
 </script>
 
@@ -65,5 +73,25 @@ defineProps<{
 
 .merchants-table tr:last-child td {
   border-bottom: 2px solid #ddd;
+}
+
+.btn-transactions {
+  padding: 6px 12px;
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-transactions:hover {
+  background-color: #1976d2;
+}
+
+.btn-transactions:active {
+  background-color: #1565c0;
 }
 </style>

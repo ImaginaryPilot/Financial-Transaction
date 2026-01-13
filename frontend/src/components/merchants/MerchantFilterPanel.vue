@@ -6,17 +6,6 @@
     </div>
 
     <form @submit.prevent="handleApply" class="filter-form">
-      <!-- Merchant ID Filter -->
-      <NumericFilter 
-        label="Merchant ID"
-        field-name="id"
-        :model-value="filters.id ?? ''"
-        input-type="number"
-        placeholder="Enter merchant ID"
-        :min="0"
-        @update:model-value="filters.id = $event === '' ? undefined : Number($event)"
-      />
-
       <!-- Raw Merchant ID Filter -->
       <NumericFilter 
         label="Raw Merchant ID"
@@ -75,13 +64,44 @@
         </button>
       </div>
     </form>
+
+    <!-- Active Filters Display -->
+    <ActiveFiltersBadge :active-filter-count="activeFilterCount">
+      <FilterTag 
+        v-if="filters.rawId"
+        :label="`Raw ID: ${filters.rawId}`"
+        @clear="clearFilter('rawId')"
+      />
+      <FilterTag 
+        v-if="filters.city"
+        :label="`City: ${filters.city}`"
+        @clear="clearFilter('city')"
+      />
+      <FilterTag 
+        v-if="filters.state"
+        :label="`State: ${filters.state}`"
+        @clear="clearFilter('state')"
+      />
+      <FilterTag 
+        v-if="filters.zip"
+        :label="`Zip: ${filters.zip}`"
+        @clear="clearFilter('zip')"
+      />
+      <FilterTag 
+        v-if="filters.mcc"
+        :label="`MCC: ${filters.mcc}`"
+        @clear="clearFilter('mcc')"
+      />
+    </ActiveFiltersBadge>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import NumericFilter from '../filters/NumericFilter.vue'
 import TextFilter from '../filters/TextFilter.vue'
+import ActiveFiltersBadge from '../filters/ActiveFiltersBadge.vue'
+import FilterTag from '../filters/FilterTag.vue'
 import type { MerchantQuery } from '@/types/MerchantQuery'
 
 interface Props {
@@ -96,12 +116,15 @@ const emit = defineEmits<{
 }>()
 
 const filters = ref<Partial<MerchantQuery>>({
-  id: undefined,
   rawId: undefined,
   city: undefined,
   state: undefined,
   zip: undefined,
   mcc: undefined
+})
+
+const activeFilterCount = computed(() => {
+  return Object.values(filters.value).filter(v => v !== undefined && v !== null && v !== '').length
 })
 
 const handleApply = (): void => {
@@ -117,7 +140,6 @@ const handleApply = (): void => {
 
 const handleReset = (): void => {
   filters.value = {
-    id: undefined,
     rawId: undefined,
     city: undefined,
     state: undefined,
@@ -125,6 +147,10 @@ const handleReset = (): void => {
     mcc: undefined
   }
   emit('reset')
+}
+
+const clearFilter = (key: keyof MerchantQuery): void => {
+  filters.value[key] = undefined
 }
 </script>
 

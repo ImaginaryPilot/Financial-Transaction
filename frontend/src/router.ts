@@ -11,7 +11,6 @@ export const router = createRouter({
         {path: '/', component: HomePage},
         {path: '/transactions', component: TransactionPage},
         {path: '/transactions/:id', component: TransactionDetailPage, props: true},
-        {path: '/analytics', component: AnalyticsPage}
         {path: '/analytics', component: AnalyticsPage},
         {path: '/merchants', component: MerchantPage}
     ]
