@@ -31,12 +31,12 @@ export function useMerchants(initialQuery?: Partial<MerchantQuery>) {
     try {
       const filters: Record<string, any> = {}
       
-      if (merchantQuery.value.id) filters.Id = merchantQuery.value.id
-      if (merchantQuery.value.rawId) filters.RawId = merchantQuery.value.rawId
-      if (merchantQuery.value.city) filters.City = merchantQuery.value.city
-      if (merchantQuery.value.state) filters.State = merchantQuery.value.state
-      if (merchantQuery.value.zip) filters.Zip = merchantQuery.value.zip
-      if (merchantQuery.value.mcc) filters.Mcc = merchantQuery.value.mcc
+      if (merchantQuery.value.id !== undefined && merchantQuery.value.id !== null) filters.Id = merchantQuery.value.id
+      if (merchantQuery.value.rawId !== undefined && merchantQuery.value.rawId !== null) filters.RawId = merchantQuery.value.rawId
+      if (merchantQuery.value.city !== undefined && merchantQuery.value.city !== null) filters.City = merchantQuery.value.city
+      if (merchantQuery.value.state !== undefined && merchantQuery.value.state !== null) filters.State = merchantQuery.value.state
+      if (merchantQuery.value.zip !== undefined && merchantQuery.value.zip !== null) filters.Zip = merchantQuery.value.zip
+      if (merchantQuery.value.mcc !== undefined && merchantQuery.value.mcc !== null) filters.Mcc = merchantQuery.value.mcc
 
       const response = await apiClient.listMerchants(
         merchantQuery.value.offset ?? 0,

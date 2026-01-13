@@ -8,6 +8,7 @@
       :loading="loading"
       :current-page="currentPage"
       :page-size="pageSize"
+      :no-more-results="merchants.length < pageSize"
       @refresh="loadMerchants"
       @previous="previousPage"
       @next="nextPage"
