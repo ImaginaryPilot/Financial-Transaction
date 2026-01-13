@@ -9,4 +9,6 @@ export interface TransactionQuery {
   merchantId?: number | null
   offset?: number // pagination
   limit?: number  // pagination, required
+  orderBy?: 'Date' | 'Amount' | 'ClientId' | 'CardId' | 'MerchantId' | null
+  orderDir?: 'Asc' | 'Desc' | null
 }

@@ -10,13 +10,13 @@ Transactions:
     - merchantId
     - HasErrors (all, only with errors, only without errors)
     - IsOnline (all, only online, only offline)
-    - order-by:
+    - order-by: !!!!!!!!
         - Date (default?)
         - Amount
         - ClientId
         - CardId
         - merchantId
-    - order-dir:
+    - order-dir: !!!!!!!!
         - Asc
         - Desc
 
@@ -36,7 +36,7 @@ Transactions:
       - HasErrors (yes/no indicator, green/red color coding)
       - View button transactions detials:
           - transaction ID
-          - full date and time (December 31, 2012 at 11:59:00 PM)
+          - full date and time (December 31, 2012 at 11:59:00 PM) !!!
           - ClientId
           - CardId
           - Amount

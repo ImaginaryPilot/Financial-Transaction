@@ -83,6 +83,26 @@
         @update:model-value="filters.city = $event"
       />
 
+      <!-- Order By Filter -->
+      <SelectFilter 
+        label="Order By"
+        field-name="orderBy"
+        :model-value="filters.orderBy"
+        :options="{ 'Date': 'Date', 'Amount': 'Amount', 'ClientId': 'Client ID', 'CardId': 'Card ID', 'MerchantId': 'Merchant ID' }"
+        null-label="None"
+        @update:model-value="filters.orderBy = $event === 'None' ? null : $event"
+      />
+
+      <!-- Order Direction Filter -->
+      <SelectFilter 
+        label="Order Direction"
+        field-name="orderDir"
+        :model-value="filters.orderDir"
+        :options="{ 'Asc': 'Ascending', 'Desc': 'Descending' }"
+        null-label="None"
+        @update:model-value="filters.orderDir = $event === 'None' ? null : $event"
+      />
+
       <button type="submit" class="btn-apply">Apply Filters</button>
     </form>
 
@@ -118,6 +138,16 @@
         :label="`Online: ${filters.isOnline ? 'Online' : 'Non-online'}`"
         @clear="clearFilter('isOnline')"
       />
+      <FilterTag 
+        v-if="filters.orderBy && filters.orderBy !== 'Date'"
+        :label="`Order: ${filters.orderBy} ${filters.orderDir === 'Desc' ? '↓' : '↑'}`"
+        @clear="clearOrdering"
+      />
+      <FilterTag 
+        v-if="filters.orderBy === 'Date' && filters.orderDir && filters.orderDir !== 'Asc'"
+        :label="`Order: ${filters.orderBy} ${filters.orderDir === 'Desc' ? '↓' : '↑'}`"
+        @clear="clearOrdering"
+      />
     </ActiveFiltersBadge>
   </div>
 </template>
@@ -139,6 +169,7 @@ const {
   resetFilters,
   clearFilter,
   clearDate,
+  clearOrdering,
   selectedDateDisplay,
 } = useFilters()
 
@@ -156,7 +187,13 @@ const days = DateFormatter.getDays()
 
 // Send filters to parent component
 const handleApply = (): void => {
-  emit('apply', filters.value)
+  // If orderBy is "None", set it to default Date/Asc
+  const appliedFilters = { ...filters.value }
+  if (appliedFilters.orderBy === null || appliedFilters.orderBy === 'None') {
+    appliedFilters.orderBy = 'Date'
+    appliedFilters.orderDir = 'Asc'
+  }
+  emit('apply', appliedFilters)
 }
 
 // Clear all filters and notify parent

@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 
 // Shape of all possible filter fields
 export interface FilterOptions {
@@ -14,6 +14,8 @@ export interface FilterOptions {
   amountMin: number | null
   amountMax: number | null
   transactionType: string
+  orderBy: string | null
+  orderDir: string | null
 }
 
 // Composable for managing filter state and logic
@@ -32,6 +34,8 @@ export function useFilters() {
     amountMin: null,
     amountMax: null,
     transactionType: '',
+    orderBy: 'Date',
+    orderDir: 'Asc',
   })
 
   // Count how many filters user has set
@@ -48,6 +52,9 @@ export function useFilters() {
     const isAmountMinActive = filters.value.amountMin !== null && filters.value.amountMin !== 0
     const isAmountMaxActive = filters.value.amountMax !== null && filters.value.amountMax !== 0
     const isTypeActive = filters.value.transactionType !== ''
+    // Only count ordering as active if it's different from the defaults (Date/Asc)
+    const isOrderByActive = filters.value.orderBy !== null && filters.value.orderBy !== 'Date'
+    const isOrderDirActive = filters.value.orderDir !== null && filters.value.orderDir !== 'Asc'
 
     return [
       isClientIdActive,
@@ -62,6 +69,8 @@ export function useFilters() {
       isAmountMinActive,
       isAmountMaxActive,
       isTypeActive,
+      isOrderByActive,
+      isOrderDirActive,
     ].filter(Boolean).length
   })
 
@@ -80,6 +89,8 @@ export function useFilters() {
       cardId: null,
       hasErrors: null,
       isOnline: null,
+      orderBy: 'Date',
+      orderDir: 'Asc',
     }
   }
 
@@ -101,6 +112,12 @@ export function useFilters() {
     filters.value.day = null
   }
 
+  // Clear ordering filters
+  const clearOrdering = (): void => {
+    filters.value.orderBy = null
+    filters.value.orderDir = null
+  }
+
   // Format selected date for display
   const selectedDateDisplay = computed(() => {
     const y = filters.value.year
@@ -120,6 +137,7 @@ export function useFilters() {
     resetFilters,
     clearFilter,
     clearDate,
+    clearOrdering,
     selectedDateDisplay,
   }
 }
