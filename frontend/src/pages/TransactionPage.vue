@@ -14,6 +14,7 @@
       :loading="loading"
       :current-page="currentPage"
       :page-size="pageSize"
+      :showLimit="true"
       @refresh="loadTransactions"
       @previous="previousPage"
       @next="nextPage"
