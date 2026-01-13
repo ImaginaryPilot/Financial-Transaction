@@ -37,6 +37,8 @@ The deployment of a CI/CD Pipeline in gitlab. Implementing a `.gitlab-ci.yml` th
 
 The inclusion of an additional endpoint in the form of Merchants. Filtering through and checking the merchants using a seperate endpoint was not included in the requirements and thus it suffices to consider it an additional endpoint.
 
+The automatic generation of the specifications of the backend. Each commit there got something changed in the `backend` folder, the CI/CD Pipeline will automaticly generate a new valid spec.json file and save it as an artifact.
+
 ## Maturity of RESTful API
 
 As maturity could be interpreted in many different ways, we initially would like to define what a mature RESTful API would mean. We used the Richardson REST Maturity Model to discern our very own API.
