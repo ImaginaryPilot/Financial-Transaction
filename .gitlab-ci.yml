@@ -6,6 +6,7 @@ generate_openapi:
   image: mcr.microsoft.com/dotnet/sdk:9.0
   before_script:
     - dotnet tool install --global Swashbuckle.AspNetCore.Cli
+    - export PATH="$PATH:/root/.dotnet/tools"
   script:
     - cd backend
     - dotnet restore
