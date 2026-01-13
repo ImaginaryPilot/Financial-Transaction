@@ -103,8 +103,12 @@ import currencyConverter from '@/services/currencyConverter'
 const isLocal = window.location.hostname === 'localhost'
 
 const apiBase = isLocal
-  ? 'http://localhost:8080'
-  : 'https://webeng.digital-lab.dev/?warpgate-ticket=9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
+  ? 'http://localhost:8080/analytics'
+  : 'https://webeng.digital-lab.dev/analytics'
+
+const ticket = isLocal
+  ? ''
+  : '9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
 
 const years = DateFormatter.getYearRange()
 const months = DateFormatter.getMonths()
@@ -169,7 +173,9 @@ const fetchStateTotal = async (silent = false) => {
             limit: stateFilters.limit.toString(),
             offset: offset.toString()
         })
-        const res = await fetch(`${apiBase}/analytics/total?${query.toString()}`)
+        if (ticket) query.set('warpgate-ticket', ticket)
+
+        const res = await fetch(`${apiBase}/total?${query.toString()}`)
         const data  = await res.json()
         stateResults.value = data
 
@@ -191,12 +197,24 @@ const resetStateTotal = () => {
     stateResults.value = []
 }
 
-onMounted(async () => {
-    loadingStates.value = true
-    const stateRes = await fetch(`${apiBase}/analytics/states`)
-    states.value = await stateRes.json()
-    loadingStates.value = false
+const fetchStates = async () => {
+  loadingStates.value = true
+  try {
+    const url = new URL(`${apiBase}/states`)
+    if (ticket) url.searchParams.set('warpgate-ticket', ticket)
 
+    const res = await fetch(url.toString())
+    states.value = await res.json()
+  } catch (err) {
+    console.error(err)
+  } finally {
+    loadingStates.value = false
+  }
+}
+
+
+onMounted(async () => {
+    await fetchStates()
     if(states.value.length && !stateFilters.state){
         stateFilters.state = states.value[0]
         fetchStateTotal(true)

@@ -96,8 +96,12 @@ import currencyConverter from '@/services/currencyConverter'
 const isLocal = window.location.hostname === 'localhost'
 
 const apiBase = isLocal
-  ? 'http://localhost:8080'
-  : 'https://webeng.digital-lab.dev/?warpgate-ticket=9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
+  ? 'http://localhost:8080/analytics'
+  : 'https://webeng.digital-lab.dev/analytics'
+
+const ticket = isLocal
+  ? ''
+  : '9b7bd0121dace33469528d404a869ae7433a6b7037ddb3797d9f9595fa8face3'
 
 interface CityFilters{
     city: string
@@ -148,7 +152,9 @@ const fetchCityAverage = async () => {
             hasErrors: cityFilters.hasErrors !== null ? cityFilters.hasErrors.toString() : '',
             isOnline: cityFilters.isOnline !== null ? cityFilters.isOnline.toString() : ''
         })
-        const res = await fetch(`${apiBase}/analytics/average?${query.toString()}`)
+        if (ticket) query.set('warpgate-ticket', ticket)
+
+        const res = await fetch(`${apiBase}/average?${query.toString()}`)
         cityResults.value = await res.json()
     } 
     catch (err){
@@ -207,12 +213,23 @@ watch(() => cityResults.value, () => {
   })
 })
 
-onMounted(async () => {
-    loadingCities.value = true
-    const cityRes = await fetch(`${apiBase}/analytics/cities`)
-    cities.value = await cityRes.json()
-    loadingCities.value = false
+const fetchCities = async () => {
+  loadingCities.value = true
+  try {
+    const url = new URL(`${apiBase}/cities`)
+    if (ticket) url.searchParams.set('warpgate-ticket', ticket)
 
+    const res = await fetch(url.toString())
+    cities.value = await res.json()
+  } catch (err) {
+    console.error(err)
+  } finally {
+    loadingCities.value = false
+  }
+}
+
+onMounted(async () => {
+    await fetchCities()
     if(cities.value.length && !cityFilters.city){
         cityFilters.city = cities.value[0]
         fetchCityAverage()
