@@ -65,8 +65,22 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
 
   // Apply filters and reload transactions
   const applyFilters = (filters: FilterOptions) => {
-    Object.assign(transactionQuery.value, filters)
+    // Reset pagination to first page
     transactionQuery.value.offset = 0
+    
+    // Clear all filter fields first
+    transactionQuery.value.clientId = undefined
+    transactionQuery.value.year = undefined
+    transactionQuery.value.previousYears = undefined
+    transactionQuery.value.month = undefined
+    transactionQuery.value.day = undefined
+    transactionQuery.value.cardId = undefined
+    transactionQuery.value.merchantId = undefined
+    transactionQuery.value.city = undefined
+    
+    // Apply new filters
+    Object.assign(transactionQuery.value, filters)
+    
     loadTransactions()
   }
 
@@ -76,8 +90,11 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
     transactionQuery.value.limit = 20
     transactionQuery.value.clientId = undefined
     transactionQuery.value.year = undefined
+    transactionQuery.value.previousYears = undefined
     transactionQuery.value.month = undefined
     transactionQuery.value.day = undefined
+    transactionQuery.value.cardId = undefined
+    transactionQuery.value.merchantId = undefined
     transactionQuery.value.city = undefined
     loadTransactions()
   }

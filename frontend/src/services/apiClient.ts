@@ -73,6 +73,12 @@ class ApiClient {
     })
   }
 
+  // Get merchant by ID
+  async getMerchant(id: number): Promise<Merchant> {
+    const response = await this.client.get<Merchant>(`/merchants/${id}`)
+    return response.data
+  }
+
   // Get transaction by ID
   async getTransaction(id: number): Promise<Transaction> {
     const response = await this.client.get<Transaction>(`/transactions/${id}`)

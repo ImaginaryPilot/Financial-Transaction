@@ -1,6 +1,9 @@
 <template>
   <div class="transaction-container">
-    <CurrencySelector @currency-change="onCurrencyChange" />
+    <div class="header-actions">
+      <CurrencySelector @currency-change="onCurrencyChange" />
+      <button @click="showCreateModal = true" class="btn-create">Create Transaction</button>
+    </div>
     
     <FilterPanel @apply="applyFilters" @reset="resetFilters" :loading="loading" />
 
@@ -30,6 +33,12 @@
       @deleted="handleTransactionDeleted"
       @updated="handleTransactionUpdated"
     />
+
+    <CreateTransactionModal
+      v-if="showCreateModal"
+      @close="showCreateModal = false"
+      @created="handleTransactionCreated"
+    />
   </div>
 </template>
 
@@ -40,6 +49,7 @@ import type { Transaction } from '@/services/apiClient'
 import FilterPanel from '@/components/FilterPanel.vue'
 import CurrencySelector from '@/components/CurrencySelector.vue'
 import TransactionDetails from '@/components/TransactionDetails.vue'
+import CreateTransactionModal from '@/components/CreateTransactionModal.vue'
 import PaginationControls from '@/components/transactions/PaginationControls.vue'
 import TransactionTable from '@/components/transactions/TransactionTable.vue'
 import TransactionState from '@/components/transactions/TransactionState.vue'
@@ -81,6 +91,9 @@ const {
 // Selected transaction for modal
 const selectedTransaction = ref<Transaction | null>(null)
 
+// Create modal visibility
+const showCreateModal = ref<boolean>(false)
+
 // Selected currency
 const selectedCurrency = ref<string>('USD')
 
@@ -99,6 +112,11 @@ const handleTransactionUpdated = (): void => {
   loadTransactions()
 }
 
+// Handle transaction creation and refresh list
+const handleTransactionCreated = (): void => {
+  loadTransactions()
+}
+
 // Update selected currency when user changes it
 const onCurrencyChange = (currency: string): void => {
   selectedCurrency.value = currency
@@ -114,6 +132,28 @@ const onLimitChange = (newLimit: number) => {
 onMounted(async () => {
   loadTransactions()
 })
+
+// Watch for route query changes and reload transactions
+watch(
+  () => route.query,
+  () => {
+    // Update transactionQuery with new route params
+    const newQuery: Partial<TransactionQuery> = {
+      clientId: route.query.clientId && !isNaN(Number(route.query.clientId)) ? Number(route.query.clientId) : undefined,
+      year: route.query.year && !isNaN(Number(route.query.year)) ? Number(route.query.year) : undefined,
+      previousYears: route.query.previousYears && !isNaN(Number(route.query.previousYears)) ? Number(route.query.previousYears) : undefined,
+      month: route.query.month && !isNaN(Number(route.query.month)) ? Number(route.query.month) : undefined,
+      day: route.query.day && !isNaN(Number(route.query.day)) ? Number(route.query.day) : undefined,
+      cardId: route.query.cardId && !isNaN(Number(route.query.cardId)) ? Number(route.query.cardId) : undefined,
+      merchantId: route.query.merchantId && !isNaN(Number(route.query.merchantId)) ? Number(route.query.merchantId) : undefined,
+      offset: route.query.offset && !isNaN(Number(route.query.offset)) ? Number(route.query.offset) : 0,
+      limit: route.query.limit && !isNaN(Number(route.query.limit)) ? Number(route.query.limit) : 20,
+      city: route.query.city ? String(route.query.city) : undefined
+    }
+    Object.assign(transactionQuery.value, newQuery)
+    loadTransactions()
+  }
+)
 
 watch(
   transactionQuery,
@@ -138,5 +178,33 @@ watch(
 <style scoped>
 .transaction-container {
   padding: 20px 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.btn-create {
+  padding: 10px 16px;
+  background-color: #27ae60;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-create:hover {
+  background-color: #229954;
+}
+
+.btn-create:active {
+  background-color: #1e8449;
 }
 </style>
