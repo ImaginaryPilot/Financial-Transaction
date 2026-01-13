@@ -54,7 +54,11 @@ vm_deploy:
   stage: vm_deploy
   before_script:
     - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "StrictHostKeyChecking no" > ~/.ssh/config
   script:
-    - ssh $CI_SSH_HOST
-    - cd webengin
-    - docker compose up -d --pull always
+    - |
+      ssh $CI_SSH_HOST << 'EOF'
+        cd webengin
+        docker compose up -d --pull always
+      EOF
