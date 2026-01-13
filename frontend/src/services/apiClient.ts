@@ -1,5 +1,6 @@
 import { TransactionQuery } from '@/types/TransactionQuery'
 import axios, { AxiosInstance } from 'axios'
+import { getBackendBaseUrl, getWarpgateTicket, isLocalhost } from './backendRouting'
 
 // Transaction data model
 export interface Transaction {
@@ -62,14 +63,22 @@ class ApiClient {
 
   // Initialize API client with base URL and headers
   constructor() {
-    // Use VITE_BACKEND_URL from environment, fallback to localhost:3001
-    const apiUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
-    
+    const baseUrl = getBackendBaseUrl()
+
     this.client = axios.create({
-      baseURL: apiUrl,
+      baseURL: baseUrl,
       headers: {
         'Content-Type': 'application/json'
       }
+    })
+
+    this.client.interceptors.request.use((config) => {
+      const ticket = getWarpgateTicket()
+      if (!isLocalhost() && ticket) {
+        const existingParams = (config.params ?? {}) as Record<string, unknown>
+        config.params = { ...existingParams, 'warpgate-ticket': ticket }
+      }
+      return config
     })
   }
 
