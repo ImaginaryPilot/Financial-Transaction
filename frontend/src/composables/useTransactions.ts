@@ -13,6 +13,8 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
   const transactionQuery = ref<TransactionQuery>({
     offset: 0,
     limit: 20,
+    orderBy: 'Date',
+    orderDir: 'Asc',
     ...initialQuery
   })
 
@@ -96,6 +98,8 @@ export function useTransactions(initialQuery?: Partial<TransactionQuery>) {
     transactionQuery.value.cardId = undefined
     transactionQuery.value.merchantId = undefined
     transactionQuery.value.city = undefined
+    transactionQuery.value.orderBy = 'Date'
+    transactionQuery.value.orderDir = 'Asc'
     loadTransactions()
   }
 

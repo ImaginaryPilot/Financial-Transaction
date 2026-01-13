@@ -20,85 +20,20 @@
       <div v-if="error" class="error-message">
         {{ error }}
       </div>
-
-      <div v-if="searchedTransaction" class="transaction-result">
-        <h3>Transaction Found</h3>
-        <div class="transaction-card">
-          <div class="card-row">
-            <div class="card-field">
-              <label>ID:</label>
-              <span>{{ searchedTransaction.id }}</span>
-            </div>
-            <div class="card-field">
-              <label>Date:</label>
-              <span>{{ formatDate(searchedTransaction.date) }}</span>
-            </div>
-          </div>
-
-          <div class="card-row">
-            <div class="card-field">
-              <label>Client ID:</label>
-              <span>{{ searchedTransaction.clientId }}</span>
-            </div>
-            <div class="card-field">
-              <label>Card ID:</label>
-              <span>{{ searchedTransaction.cardId }}</span>
-            </div>
-          </div>
-
-          <div class="card-row">
-            <div class="card-field">
-              <label>Amount:</label>
-              <span>{{ formatAmount(searchedTransaction.amount) }}</span>
-            </div>
-            <div class="card-field">
-              <label>Type:</label>
-              <span>{{ searchedTransaction.useChip }}</span>
-            </div>
-          </div>
-
-          <div class="card-row" v-if="searchedTransaction.merchant">
-            <div class="card-field">
-              <label>Merchant City:</label>
-              <span>{{ searchedTransaction.merchant.merchantCity }}</span>
-            </div>
-            <div class="card-field">
-              <label>Merchant State:</label>
-              <span>{{ searchedTransaction.merchant.merchantState || 'N/A' }}</span>
-            </div>
-          </div>
-
-          <div class="card-row" v-if="searchedTransaction.errors">
-            <div class="card-field full-width">
-              <label>Errors:</label>
-              <span>{{ searchedTransaction.errors }}</span>
-            </div>
-          </div>
-
-          <button @click="clearSearch" class="btn-clear">Clear Search</button>
-        </div>
-      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import apiClient, { type Transaction } from '@/services/apiClient'
+import { type Transaction } from '@/services/apiClient'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const transactionId = ref<number | null>(null)
 const searchedTransaction = ref<Transaction | null>(null)
 const searching = ref(false)
 const error = ref<string | null>(null)
-
-const formatDate = (dateString: string): string => {
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-}
-
-const formatAmount = (amount: number): string => {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
-}
 
 const searchTransaction = async (): Promise<void> => {
   if (!transactionId.value) {
@@ -111,8 +46,17 @@ const searchTransaction = async (): Promise<void> => {
   searchedTransaction.value = null
 
   try {
-    const transaction = await apiClient.getTransaction(transactionId.value)
-    searchedTransaction.value = transaction
+    const res = await fetch(`http://localhost:3001/transactions/${transactionId.value}`)
+    if (!res.ok) {
+      if (res.status === 404) {
+        error.value = `Transaction with ID ${transactionId.value} not found`
+      } else {
+        error.value = 'Failed to search transaction. Please try again.'
+      }
+      return
+    }
+
+    router.push(`/transactions/${transactionId.value}`)
   } catch (err: any) {
     if (err.response?.status === 404) {
       error.value = `Transaction with ID ${transactionId.value} not found`
@@ -123,12 +67,6 @@ const searchTransaction = async (): Promise<void> => {
   } finally {
     searching.value = false
   }
-}
-
-const clearSearch = (): void => {
-  transactionId.value = null
-  searchedTransaction.value = null
-  error.value = null
 }
 </script>
 

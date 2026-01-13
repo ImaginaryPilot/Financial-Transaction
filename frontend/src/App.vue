@@ -8,6 +8,7 @@
         <RouterLink to="/" class="nav-link" :class="{active: $route.path === '/'}">Home</RouterLink>
         <RouterLink to="/transactions" class="nav-link" :class="{active: $route.path === '/transactions'}">Transactions</RouterLink>
         <RouterLink to="/analytics" class="nav-link" :class="{active: $route.path === '/analytics'}">Analytics</RouterLink>
+        <RouterLink to="/merchants" class="nav-link" :class="{active: $route.path === '/merchants'}">Merchants</RouterLink>
       </nav>
     </header>
     <main>

@@ -2,7 +2,7 @@
   <div class="transaction-container">
     <div class="header-actions">
       <CurrencySelector @currency-change="onCurrencyChange" />
-      <button @click="showCreateModal = true" class="btn-create">➕ Create Transaction</button>
+      <button @click="showCreateModal = true" class="btn-create"> Create Transaction</button>
     </div>
     
     <FilterPanel @apply="applyFilters" @reset="resetFilters" :loading="loading" />
@@ -10,6 +10,7 @@
     <PaginationControls 
       :loading="loading"
       :current-page="currentPage"
+      :page-size="pageSize"
       @refresh="loadTransactions"
       @previous="previousPage"
       @next="nextPage"
@@ -47,7 +48,7 @@ import type { Transaction } from '../services/apiClient'
 import FilterPanel from './FilterPanel.vue'
 import CurrencySelector from './CurrencySelector.vue'
 import TransactionDetails from './TransactionDetails.vue'
-import CreateTransactionModal from './CreateTransactionModal.vue'
+import CreateTransactionModal from './CreateTransaction.vue'
 import PaginationControls from './transactions/PaginationControls.vue'
 import TransactionTable from './transactions/TransactionTable.vue'
 import TransactionState from './transactions/TransactionState.vue'

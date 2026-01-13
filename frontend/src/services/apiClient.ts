@@ -1,6 +1,5 @@
 import { TransactionQuery } from '@/types/TransactionQuery'
 import axios, { AxiosInstance } from 'axios'
-import { getBackendBaseUrl, getWarpgateTicket, isLocalhost } from './backendRouting'
 
 // Transaction data model
 export interface Transaction {
@@ -250,6 +249,14 @@ class ApiClient {
       MerchantId: query.merchantId
     }
 
+    // Add ordering parameters if specified
+    if (query.orderBy) {
+      params['order-by'] = query.orderBy
+    }
+    if (query.orderDir) {
+      params['order-dir'] = query.orderDir
+    }
+
     if(params.offset === undefined) params.offset = 0
     if(params.limit === undefined) params.limit = 20
     
@@ -264,6 +271,23 @@ class ApiClient {
       }
     } catch (error) {
       console.error('Failed to fetch transactions:', error)
+      throw error
+    }
+  }
+
+  // List merchants with pagination and optional filters
+  async listMerchants(offset: number = 0, limit: number = 20, filters?: Record<string, any>): Promise<Merchant[]> {
+    const params: Record<string, any> = {
+      Offset: offset,
+      Limit: limit,
+      ...filters
+    }
+
+    try {
+      const response = await this.client.get<Merchant[]>('/merchants', { params })
+      return response.data
+    } catch (error) {
+      console.error('Failed to fetch merchants:', error)
       throw error
     }
   }

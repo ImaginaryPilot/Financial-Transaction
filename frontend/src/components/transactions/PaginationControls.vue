@@ -5,7 +5,7 @@
     </button>
     <div class="pagination">
       <!-- Limit input -->
-      <div class="limit-container">
+      <div class="limit-container" v-if="props.showLimit !== false">
         <label for="limit-input">Limit:</label>
         <input
           id="limit-input"
@@ -21,7 +21,7 @@
 
       <button @click="$emit('previous')" :disabled="currentPage === 1" class="btn-nav">Previous</button>
       <span class="page-info">Page {{ currentPage }}</span>
-      <button @click="$emit('next')" class="btn-nav">Next</button>
+      <button @click="$emit('next')" :disabled="loading || hasMore === false" class="btn-nav">Next</button>
     </div>
   </div>
 </template>
@@ -33,6 +33,8 @@ const props = defineProps<{
   loading: boolean
   currentPage: number
   pageSize: number
+  showLimit? : boolean
+  hasMore? : boolean
 }>()
 
 const emit = defineEmits<{
