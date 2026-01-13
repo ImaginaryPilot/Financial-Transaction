@@ -1,5 +1,6 @@
 import { TransactionQuery } from '@/types/TransactionQuery'
 import axios, { AxiosInstance } from 'axios'
+import { getBackendBaseUrl, getWarpgateTicket, isLocalhost } from './backendRouting'
 
 // Transaction data model
 export interface Transaction {

@@ -40,12 +40,9 @@ RUN dotnet publish "backend.csproj" -c Debug -o /app
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 
-# Port configuration via build arg (default 8080 for production)
-ARG PORT=8080
-EXPOSE ${PORT}
-
-# Listen on all interfaces
-ENV ASPNETCORE_URLS=http://0.0.0.0:${PORT}
+# We expose port 80 as the default port on which our app runs.
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://0.0.0.0:8080
 
 COPY --from=publish /app .
 

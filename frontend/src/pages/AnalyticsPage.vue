@@ -17,7 +17,7 @@
                     :model-value="cityFilters.city"
                     :options="cityOptions"
                     null-label="Select city"
-                    @update:model-value="cityFilters.city = $event"
+                  @update:model-value="cityFilters.city = typeof $event === 'string' ? $event : ''"
                 />
 
                 <SelectFilter
@@ -91,9 +91,7 @@ import ListFilter from '@/components/filters/ListFilter.vue'
 import SelectFilter from '@/components/filters/SelectFilter.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { DateFormatter } from '@/utils/dateFormatter'
-
-const isLocal = window.location.hostname === 'localhost'
-const BACKEND_URL = isLocal ? 'http://localhost:8080' : 'https://webeng.digital-lab.dev/?warpgate-target=Group%2030%20HTTP%20Backend'
+import { buildBackendUrl } from '@/services/backendRouting'
 
 interface CityFilters{
     city: string
@@ -144,7 +142,7 @@ const fetchCityAverage = async () => {
             hasErrors: cityFilters.hasErrors !== null ? cityFilters.hasErrors.toString() : '',
             isOnline: cityFilters.isOnline !== null ? cityFilters.isOnline.toString() : ''
         })
-        const res = await fetch(`${BACKEND_URL}/analytics/average?${query.toString()}`)
+        const res = await fetch(buildBackendUrl('/analytics/average', query))
         cityResults.value = await res.json()
     } 
     catch (err){
@@ -166,7 +164,7 @@ const resetCityAverage = () => {
 
 onMounted(async () => {
     loadingCities.value = true
-    const res = await fetch(`${BACKEND_URL}/analytics/cities`)
+  const res = await fetch(buildBackendUrl('/analytics/cities'))
     cities.value = await res.json()
     loadingCities.value = false
 
