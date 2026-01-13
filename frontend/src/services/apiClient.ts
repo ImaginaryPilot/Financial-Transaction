@@ -62,8 +62,8 @@ class ApiClient {
 
   // Initialize API client with base URL and headers
   constructor() {
-    // Use localhost:3001 which is exposed by docker-compose
-    const apiUrl = 'http://localhost:3001'
+    // Use VITE_BACKEND_URL from environment, fallback to localhost:3001
+    const apiUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
     
     this.client = axios.create({
       baseURL: apiUrl,
